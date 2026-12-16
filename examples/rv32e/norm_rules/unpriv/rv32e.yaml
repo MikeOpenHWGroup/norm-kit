@@ -1,0 +1,111 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+run:
+  spec_commit: "1b9ca13819259df4b3bc87a7d7dcda06dd2fb6a9"
+  spec_tree_clean: true
+  source: "src/unpriv/rv32e.adoc"
+  date: "2026-10-15"
+  skill_version: "0.8"
+  skill_sha256: "234cee98b347270dfd06fc81f40afc90605e1d8930a916cebe8058d79ac93dbd"
+  exclusion_review: "2026-10-26"
+norm_rules:
+- norm_rule_id: UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-01
+  text: "RV32E and RV64E use the same instruction-set encoding as RV32I and RV64I respectively, except that only registers `x0`{endash}``x15`` are provided."
+  text_rendered: "RV32E and RV64E use the same instruction-set encoding as RV32I and RV64I respectively, except that only registers `x0`–`x15` are provided."
+  location: "src/unpriv/rv32e.adoc § _rv32e_and_rv64e_instruction_set_encoding (RV32E and RV64E Instruction Set Encoding)"
+  strength: required
+  keyword: "descriptive present tense ('use the same')"
+  derivation: inferred
+  subject: "RV32E/RV64E instruction encoding and integer register set"
+  interpretation: "Restatement 1 ('the only change is…') extends this rule from encoding to behaviour: apart from the register count, RV32E/RV64E instructions behave exactly as their RV32I/RV64I counterparts. Every RV32I/RV64I rule therefore applies to RV32E/RV64E except those that depend on x16-x31."
+  note: "'respectively' pairs RV32E with RV32I and RV64E with RV64I. The section RV32E and RV64E Programmers’ Model also restates that x0 is a dedicated zero register; that rule is defined in src/unpriv/rv32.adoc and is not extracted here."
+  restatements:
+  - text: "RV32E and RV64E are reduced versions of RV32I and RV64I, respectively: the only change is to reduce the number of integer registers to 16."
+    text_rendered: "RV32E and RV64E are reduced versions of RV32I and RV64I, respectively: the only change is to reduce the number of integer registers to 16."
+    location: "src/unpriv/rv32e.adoc § rv32e (RV32E and RV64E Base Integer Instruction Sets)"
+  - text: "RV32E and RV64E reduce the integer register count to 16 general-purpose registers, (`x0`{endash}``x15``)"
+    text_rendered: "RV32E and RV64E reduce the integer register count to 16 general-purpose registers, (`x0`–`x15`)"
+    location: "src/unpriv/rv32e.adoc § _rv32e_and_rv64e_programmers_model (RV32E and RV64E Programmers’ Model)"
+
+- norm_rule_id: UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-02
+  text: "All encodings specifying the other registers `x16`{endash}``x31`` are reserved."
+  text_rendered: "All encodings specifying the other registers `x16`–`x31` are reserved."
+  location: "src/unpriv/rv32e.adoc § _rv32e_and_rv64e_instruction_set_encoding (RV32E and RV64E Instruction Set Encoding)"
+  strength: reserved
+  keyword: "reserved"
+  derivation: explicit
+  subject: "Instruction encodings whose integer register fields name x16-x31"
+  excluded: reserved
+  interpretation: "Applies only to integer-register fields (rd, rs1, rs2, and rs3 where used); floating-point and vector register fields are unaffected. This file does not say what happens when such an encoding is executed; 'reserved' carries the meaning defined in src/unpriv/intro.adoc."
+  note: "src/unpriv/intro.adoc defines reserved encodings as 'currently not defined but ... saved for future standard extensions', and an extension that uses them is 'non-conforming'. See assumption UNPRIV-rv32e-A04 (conflict C2). Exclusion review 2026-10-26: excluded as reserved."
+
+assumptions:
+- assumption_id: UNPRIV-rv32e-A01
+  conflict: true
+  clause:
+    text: "Unless otherwise stated, standard extensions compatible with RV32I and RV64I are also compatible with RV32E and RV64E, respectively."
+    text_rendered: "Unless otherwise stated, standard extensions compatible with RV32I and RV64I are also compatible with RV32E and RV64E, respectively."
+    location: "src/unpriv/rv32e.adoc § rv32e (RV32E and RV64E Base Integer Instruction Sets)"
+  ambiguity: "Conflict C1: the sentence reads as a requirement, but it sits in a NOTE block and src/unpriv/intro.adoc declares NOTE-formatted commentary 'non-normative text [that] can be skipped'."
+  assumed_reading: "Because this clause is in a non-normative NOTE, this extraction assumes it imposes no requirement and does not extract it as a rule."
+  question: "Is the compatibility of standard extensions with RV32E/RV64E normative? If so, should the sentence move out of the NOTE into the body text?"
+  review:
+    status: accepted
+    date: "2026-10-14"
+    note: "accepted with file sign-off; 2026-10-26: not extracted under the v0.8 exclusion review."
+
+- assumption_id: UNPRIV-rv32e-A02
+  norm_rule_id: UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-01
+  conflict: false
+  clause:
+    text: "RV32E and RV64E are reduced versions of RV32I and RV64I, respectively: the only change is to reduce the number of integer registers to 16."
+    text_rendered: "RV32E and RV64E are reduced versions of RV32I and RV64I, respectively: the only change is to reduce the number of integer registers to 16."
+    location: "src/unpriv/rv32e.adoc § rv32e (RV32E and RV64E Base Integer Instruction Sets)"
+  ambiguity: "The rule's own sentence covers only instruction encoding; behavioural equivalence with RV32I/RV64I is stated only in this restatement."
+  assumed_reading: "Because UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-01 is ambiguous, this extraction assumes RV32E/RV64E instructions behave exactly as in RV32I/RV64I apart from the register count."
+  question: "Should the RV32E chapter state explicitly that instruction semantics are identical to RV32I/RV64I, and not only the encoding?"
+  review:
+    status: accepted
+    date: "2026-10-14"
+    note: "accepted with file sign-off"
+
+- assumption_id: UNPRIV-rv32e-A03
+  norm_rule_id: UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-02
+  conflict: false
+  clause:
+    text: "All encodings specifying the other registers `x16`{endash}``x31`` are reserved."
+    text_rendered: "All encodings specifying the other registers `x16`–`x31` are reserved."
+    location: "src/unpriv/rv32e.adoc § _rv32e_and_rv64e_instruction_set_encoding (RV32E and RV64E Instruction Set Encoding)"
+  ambiguity: "'registers' does not say integer registers only, and the file does not say what an implementation does when such an encoding is executed."
+  assumed_reading: "Because UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-02 is ambiguous, this extraction assumes it covers integer-register fields only, and that execution behaviour is governed by the general rules for reserved encodings elsewhere in the spec."
+  question: "Should the text say 'integer registers x16-x31'? Must an RV32E/RV64E implementation raise an illegal-instruction exception for these encodings?"
+  review:
+    status: accepted
+    date: "2026-10-14"
+    note: "accepted with file sign-off"
+
+- assumption_id: UNPRIV-rv32e-A04
+  norm_rule_id: UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-02
+  conflict: true
+  clause:
+    text: "This version takes a more conservative approach, making these reserved so that they can be allocated between custom space or new standard encodings at a later date."
+    text_rendered: "This version takes a more conservative approach, making these reserved so that they can be allocated between custom space or new standard encodings at a later date."
+    location: "src/unpriv/rv32e.adoc § _rv32e_and_rv64e_instruction_set_encoding (RV32E and RV64E Instruction Set Encoding)"
+  ambiguity: "Conflict C2: this NOTE says the reserved x16-x31 encodings may later become custom space, but src/unpriv/intro.adoc says reserved encodings are saved for future standard extensions only."
+  assumed_reading: "Because the NOTE is non-normative, this extraction assumes the intro.adoc definition: the x16-x31 encodings are reserved for future standard use."
+  question: "May the reserved x16-x31 encodings ever be allocated to custom extensions, as the NOTE suggests, or only to standard extensions, as intro.adoc defines?"
+  review:
+    status: accepted
+    date: "2026-10-14"
+    note: "accepted with file sign-off"

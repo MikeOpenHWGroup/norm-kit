@@ -1,0 +1,48 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
+    name: Python ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the Python packages
+        run: python3 -m pip install -r requirements.txt
+      - name: Run the tests
+        run: python3 -m unittest discover -v tests
+      - name: Check the copies of the shared modules
+        run: python3 tools/sync_skills.py --check
+      - name: Check the terms
+        run: python3 tools/termcheck.py

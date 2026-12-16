@@ -1,0 +1,121 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+pr: 3482
+branch: Missing-Normative-rules-in-Tables
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+commit: 5b6e31574bc9f0a223681f271e27a3120eb382e9
+description: prs/hypervisor/02-tables.md
+files:
+  src/priv/hypervisor.adoc:
+  - replace: |
+      .Standard instructions corresponding to the special pseudoinstructions of <<pseudoinsts>>.
+    with: |
+      .Standard instructions corresponding to the special pseudoinstructions of <<norm:H_trap_xtinst_pseudoinst_tbl>>.
+  - replace: |
+      [[pseudoinsts]]
+    with: ''
+  - replace: |
+      <<pseudoinsts>>; zero is not allowed.
+    with: |
+      <<norm:H_trap_xtinst_pseudoinst_tbl>>; zero is not allowed.
+  - replace: |
+      [[tinst-values]]
+    with: ''
+  - replace: |
+      <<tinst-values>> shows the values that may be
+    with: |
+      <<norm:H_trap_xtinst_val_tbl>> shows the values that may be
+  - replace: |
+      decreasing priority order of <<HSyncExcPrio>>
+    with: |
+      decreasing priority order of <<norm:H_exc_priority_tbl>>
+  - replace: |
+      [[HSyncExcPrio]]
+    with: ''
+  - replace: |
+      [[hcauses]]
+    with: ''
+  - replace: |
+      <<hcauses>> lists the possible M-mode and HS-mode
+    with: |
+      <<norm:H_cause_enc_tbl>> lists the possible M-mode and HS-mode
+  - replace: |
+      [[h-mprv]]
+    with: ''
+  - replace: |
+      mode were set to MPP. <<h-mprv>> enumerates the cases.
+    with: |
+      mode were set to MPP. <<norm:H_mprv_tbl>> enumerates the cases.
+  - replace: |
+      [[hgatp-mode]]
+    with: ''
+  - replace: |
+      [#norm:hgatp_mode_bare]#<<hgatp-mode>> shows the encodings of the MODE field when
+    with: |
+      [#norm:hgatp_mode_bare]#<<norm:hgatp_mode_enc>> shows the encodings of the MODE field when
+  - replace: |2
+
+      [[henvcfg-pmm-values]]
+    with: ''
+  - replace: |
+      <<henvcfg-pmm-values>>. When the Ssnpm extension is not implemented, the `PMM`
+    with: |
+      <<norm:henvcfg_pmm_enc>>. When the Ssnpm extension is not implemented, the `PMM`
+  - replace: |
+      [[henvcfg-FIOM]]
+    with: ''
+  - replace: |
+      memory accesses. <<henvcfg-FIOM>> details the modified
+    with: |
+      memory accesses. <<norm:henvcfg_fiom_fence_presuc_op>> details the modified
+  - replace: |
+      [[hedeleg-bits]]
+    with: ''
+  - replace: |
+      <<hedeleg-bits>>.# [#norm:hedeleg_bit0_ialign32]#Bit 0, corresponding to
+    with: |
+      <<norm:hedeleg_bits_acc_tbl>>.# [#norm:hedeleg_bit0_ialign32]#Bit 0, corresponding to
+  - replace: |
+      according to the values in <<henvcfg-pmm-values>>, when their explicit memory
+    with: |
+      according to the values in <<norm:henvcfg_pmm_enc>>, when their explicit memory
+  - replace: |
+      [[HPrivModes]]
+    with: ''
+  - replace: |
+      inactive (V=0). <<HPrivModes>> lists the
+    with: |
+      inactive (V=0). <<norm:H_priv_modes_enc>> lists the
+  - tag: H_priv_modes_enc
+    before: .Privilege modes
+  - tag: hedeleg_bits_acc_tbl
+    before: .Bits of `hedeleg
+  - tag: henvcfg_fiom_fence_presuc_op
+    before: .Modified interpretation
+  - tag: henvcfg_pmm_enc
+    before: '[%header, cols'
+  - tag: hgatp_mode_enc
+    before: .Encoding of
+  - tag: H_mprv_tbl
+    before: .Effect of MPRV
+  - tag: H_cause_enc_tbl
+    before: .Machine and
+  - tag: H_exc_priority_tbl
+    before: .Synchronous
+  - tag: H_trap_xtinst_val_tbl
+    before: .Values that
+  - tag: H_trap_xtinst_pseudoinst_tbl
+    before: .Special pseudoinstruction

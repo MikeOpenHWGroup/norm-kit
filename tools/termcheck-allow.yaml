@@ -1,0 +1,114 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+#
+# Phrases tools/termcheck.py does not report: other meanings of "rule" and "tag", and the places where
+# "normative rule" defines the term (docs/terminology.md, principle 2). A phrase without `files` is allowed in every
+# file; with `files` (glob patterns, relative to the project), only in those.
+- phrase: standing rules
+  reason: the project's working rules, not norm rules
+- phrase: git tag
+  reason: a git tag
+- phrase: Compare the normative rules extracted
+  files: [.claude/skills/tag-compare/SKILL.md]
+  reason: the description line, which defines the term
+- phrase: Extract and classify normative rules
+  files: [.claude/skills/norm-rules/SKILL.md]
+  reason: the description line, which defines the term
+- phrase: find, list, tag, count
+  files: [.claude/skills/norm-rules/SKILL.md]
+  reason: the verb, in the description line
+- phrase: extracts the normative rules (norm rules)
+  files: [.claude/skills/norm-rules/SKILL.md]
+  reason: the first sentence of Purpose, which defines the term
+- phrase: from extracted normative rules
+  files: [.claude/skills/dv-plan/SKILL.md]
+  reason: the description line, which defines the term
+- phrase: the following rules apply
+  reason: a quote of the spec's own lead-in wording
+- phrase: naming rules
+  reason: the naming conventions of tagging_normative_rules.adoc
+- phrase: Rules for every PR
+  files: [.claude/skills/tag-pr/SKILL.md]
+  reason: the working rules for a PR
+- phrase: "| Tags "
+  files: [.claude/skills/tag-pr/SKILL.md]
+  reason: the verb, a table header (what the form tags)
+- phrase: tags nothing
+  reason: the verb
+- phrase: How to Tag Normative Rules in RISC-V International Standards
+  reason: the title of a riscv/docs-resources document
+- phrase: How to Tag Normative Rules in the ISA Manuals
+  files: [README.md]
+  reason: the title of tagging_normative_rules.adoc
+- phrase: tags the whole block
+  reason: the verb
+- phrase: tags only the text
+  reason: the verb
+- phrase: tag the lead-in
+  reason: the verb
+- phrase: Tag a complete sentence
+  reason: the verb
+- phrase: What not to tag
+  reason: the verb
+- phrase: How to tag
+  reason: the verb
+- phrase: normative rule (norm rule)
+  reason: where the term is defined
+- phrase: finds the normative rules (**norm rules**)
+  files: [README.md]
+  reason: the first sentence, which defines the term
+- phrase: extract the normative rules (norm rules)
+  files: [CLAUDE.md]
+  reason: the first sentence of the project's context, which defines the term
+- phrase: extracts the normative rules (norm rules)
+  files: [.claude/skills/norm-rules/SKILL.md]
+  reason: the first sentence of Purpose, which defines the term
+- phrase: naming rule
+  reason: a naming convention of the tagging guide or tagging_normative_rules.adoc
+- phrase: which tag nothing
+  reason: the verb
+- phrase: '"norm tag" or "rules file"'
+  files: [docs/terminology.md]
+  reason: the principle that names the short forms
+- phrase: normative rules (norm rules)
+  reason: where the term is defined
+- phrase: HTML tag
+  reason: an HTML tag
+- phrase: tag nothing
+  reason: the verb
+- phrase: "- tags: every"
+  files: [tools/normtags.py]
+  reason: the name of a Source attribute, in the docstring's list of them
+- phrase: compare_tags.py tags
+  files: [.claude/skills/tag-compare/scripts/compare_tags.py]
+  reason: the name of a subcommand
+- phrase: tags prints
+  files: [.claude/skills/tag-compare/scripts/compare_tags.py]
+  reason: the name of a subcommand
+- phrase: line tags the
+  reason: the verb
+- phrase: tag x
+  files: [.claude/skills/tag-pr/scripts/apply_edits.py]
+  reason: the name of the edit file's tag op, in its messages
+- phrase: "tag:yaml.org"
+  reason: a YAML tag
+- phrase: normative-rules JSON
+  reason: the name of an upstream build output
+- phrase: build-tags
+  reason: the name of an upstream make target
+- phrase: HTML tags
+  reason: HTML tags
+- phrase: "- tag: "
+  files: [.claude/skills/tag-pr/scripts/apply_edits.py]
+  reason: the edit file's tag op, in the docstring's example

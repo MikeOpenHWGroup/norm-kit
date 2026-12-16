@@ -1,0 +1,22 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+branch: csrs-trial-a
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+files:
+  src/priv/csrs.adoc:
+    - tag: Zicsr_width_modulation_list
+      before: ". The value of the previous-width CSR is copied"
+      why: "CUI-csrs-2: the algorithm after the tagged lead-in (lead-in tag + _list convention)"

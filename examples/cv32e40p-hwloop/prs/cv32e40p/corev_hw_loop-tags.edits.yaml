@@ -1,0 +1,120 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+#
+# Norm rule tags for the CORE-V Hardware Loop chapter of the CV32E40P User Manual, in its AsciiDoc conversion.
+# There is one norm rule tag for each kept norm rule of norm_rules/cv32e40p/corev_hw_loop.yaml.
+# No text is changed: the edits only add norm rule tags, and the open-block delimiters of two lead-ins with their lists.
+# The base is a generated tree and not a commit, so `apply_edits.py check` does not apply. The README says how to apply
+# this file.
+format: 1
+repo: openhwfoundation/cv32e40p
+base: "rst2adoc output of b353438ff469c030c89f6804f3b24a2852880e8b"
+files:
+  docs/source/corev_hw_loop.adoc:
+    # --- CORE-V Hardware Loop feature ------------------------------------------------------------------------------
+    - tag: hwloop_supported
+      start: "CV32E40P supports hardware\nloops (HWLoop)."
+      end: "(HWLoop)."
+      why: "CV32E40P-hwloop-specs-01"
+    - tag: hwloop_zero_stall_cycles
+      start: "Hardware loops involve zero stall cycles"
+      end: "instruction of a loop."
+      why: "CV32E40P-hwloop-specs-04"
+    - tag: hwloop_start_end_count
+      before: "A hardware loop is defined by its start address"
+      why: "CV32E40P-hwloop-specs-05: the whole paragraph"
+    - tag: hwloop_two_register_sets
+      start: "CV32E40P contains two hardware loop register sets"
+      end: "mapped in the CSR address space."
+      why: "CV32E40P-hwloop-specs-06; the loop-priority sentence after it is excluded (software)"
+    # --- Hardware Loop constraints ---------------------------------------------------------------------------------
+    - tag: hwloop_violation_no_exception
+      start: "`Violation of these constraints"
+      end: "hardware exception`"
+      why: "CV32E40P-hardware-loop-constraints-01; \"and behaviour is undefined\" is excluded (unspecified)"
+    - tag: hwloop_constraints
+      before: "The HWLoop constraints are:"
+      why: "CV32E40P-hardware-loop-constraints-05 (applies_to: software): the lead-in and its list, in one open block"
+    - replace: "[[norm:hwloop_constraints]]\nThe HWLoop constraints are:"
+      with: "[[norm:hwloop_constraints]]\n--\nThe HWLoop constraints are:"
+    - replace: "* No privileged instructions (mret, dret, wfi) allowed in the HWLoop body, except for ebreak and ecall.\n"
+      with: "* No privileged instructions (mret, dret, wfi) allowed in the HWLoop body, except for ebreak and ecall.\n--\n"
+    - tag: hwloop_setup_instructions
+      start: "In order to use hardware loops, the compiler needs to setup"
+      end: "or cv.setup/i instructions."
+      why: "CV32E40P-hardware-loop-constraints-06 (applies_to: software, flags: scenario), added 2026-11-17"
+    - tag: hwloop_csrs_read_only
+      start: "For debugging, interrupts and context switches, the hardware loop registers"
+      end: "read-only address space."
+      why: "CV32E40P-hardware-loop-constraints-08"
+    - tag: hwloop_csr_access
+      start: "To read them csrr instructions should be used"
+      end: "hardware loop instructions should be used."
+      why: "CV32E40P-hardware-loop-constraints-09 (applies_to: software, flags: scenario), added 2026-11-17"
+    - tag: hwloop_csr_write_illegal
+      start: "Using csrw instructions to write hardware loop registers"
+      end: "illegal instruction exception."
+      why: "CV32E40P-hardware-loop-constraints-10"
+    - tag: hwloop_enabled_by_count
+      start: "As HWLoop feature is enabled as soon as"
+      end: "lpcountX > 0"
+      why: "CV32E40P-hardware-loop-constraints-11"
+    - tag: hwloop_program_count_last
+      start: "lpstartX and lpendX *must* be programmed"
+      end: "to avoid unexpected behavior."
+      why: "CV32E40P-hardware-loop-constraints-12 (applies_to: software)"
+    # --- Application and ebreak/ecall exception handlers ---------------------------------------------------------
+    - tag: hwloop_ebreak_ecall_last_instruction
+      start: "an hw loop early-exit could happen"
+      end: "if not done."
+      why: "CV32E40P-application-and-ebreak-ecall-exception-handlers-03; the rest of the sentence is excluded (software)"
+    - tag: hwloop_ebreak_ecall_fixup
+      before: "At the end of the handlers after restoring the context/CSRs"
+      why: "CV32E40P-application-and-ebreak-ecall-exception-handlers-04 (applies_to: software, flags: scenario): the lead-in and its list, in one open block; added 2026-11-17"
+    - replace: "[[norm:hwloop_ebreak_ecall_fixup]]\nAt the end of the handlers"
+      with: "[[norm:hwloop_ebreak_ecall_fixup]]\n--\nAt the end of the handlers"
+    - replace: ". else if instruction at MEPC location location is c.ebreak then MEPC should be incremented by 2.\n"
+      with: ". else if instruction at MEPC location location is c.ebreak then MEPC should be incremented by 2.\n--\n"
+    # --- Interrupt handlers ----------------------------------------------------------------------------------------
+    - tag: hwloop_irq_last_instruction
+      start: "When an interrupt is happening on the last HWLoop instruction"
+      end: "returning from interrupt handler."
+      why: "CV32E40P-interrupt-handlers-01"
+    - tag: hwloop_irq_resume
+      start: "they will be correctly managed by design"
+      end: "after interrupt handler execution."
+      why: "CV32E40P-interrupt-handlers-03; the first half of the sentence is excluded (software)"
+    # --- Illegal instruction exception handler ---------------------------------------------------------------------
+    - tag: hwloop_illegal_last_instruction
+      before: "Depending if an application is going to resume"
+      why: "CV32E40P-illegal-instruction-exception-handler-01 (applies_to: software, flags: scenario), added 2026-11-17"
+    # --- Debugger --------------------------------------------------------------------------------------------------
+    - tag: hwloop_debug_ebreak_last_instruction
+      before: "If ebreak is used to enter in Debug Mode"
+      why: "CV32E40P-debugger-01 (applies_to: software, flags: scenario), added 2026-11-17"
+    - tag: hwloop_ebreak_breakpoint
+      start: "When executing the Software Breakpoint/ebreak instruction"
+      end: "manage the different cases."
+      why: "CV32E40P-debugger-03"
+    - tag: hwloop_single_step
+      start: "a Single-Step command is executed on this last instruction"
+      end: "to correct values)"
+      why: "CV32E40P-debugger-04; the debugger's own actions around it are informative"
+    - tag: hwloop_debug_ecall_last_instruction
+      before: "When ecall instruction is used by a debugger"
+      why: "CV32E40P-debugger-05 (applies_to: software, flags: scenario), added 2026-11-17"
+    # --- HWloop CSRs save and restore -----------------------------------------------------------------------------
+    - tag: hwloop_csrs_save_restore
+      before: "So HWloop CSRs save/restore should be added"
+      why: "CV32E40P-hwloop-csrs-save-and-restore-02 (applies_to: software, flags: scenario), added 2026-11-17"

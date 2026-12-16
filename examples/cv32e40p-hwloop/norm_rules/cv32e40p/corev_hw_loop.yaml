@@ -1,0 +1,656 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+run:
+  source: "docs/source/corev_hw_loop.adoc"
+  source_format: "asciidoc"
+  spec_tree:
+    build_record: "adoc-out/cv32e40p/build-record.yaml"
+    base_commit: "b353438ff469c030c89f6804f3b24a2852880e8b"
+    base_tree_clean: true
+    edits:
+    - file: "prs/cv32e40p/corev_hw_loop-tags.edits.yaml"
+      sha256: "06a8953616531983456f4e109a32034500376cf67e46fb29fdb9c4b2785e7f9a"
+  source_sha256: "008c89d22dbe95c438418d5eff58dffe5dc8d826e608059a8b48531291bc8674"
+  date: '2026-11-13'
+  skill_version: '0.19'
+  skill_sha256: 332d7150149eafcce763f58bf79d7e4a3083e55456b7f1d51b2f789ab9848d24
+  profile: cv32e40p
+  profile_version: '1.3'
+  profile_sha256: 598e1ed188ac832ef39642f224706ff627f9cda13e646d189274ac1b33d75dd7
+  exclusion_review: '2026-11-17'
+norm_rules:
+# ----------------------------------------------------------------------------------------------------- § hwloop-specs
+- norm_rule_id: CV32E40P-hwloop-specs-01
+  text: "CV32E40P supports hardware loops (HWLoop)."
+  text_rendered: "CV32E40P supports hardware loops (HWLoop)."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: required
+  keyword: supports (descriptive present)
+  derivation: inferred
+  subject: hardware loops
+  note: The hardware loop instructions (cv.start/i, cv.end/i, cv.count/i, cv.setup/i) are defined in instruction_set_extensions.adoc; the CSRs in control_status_registers.adoc.
+- norm_rule_id: CV32E40P-hwloop-specs-02
+  text: "They can be enabled by setting the `COREV_PULP` parameter."
+  text_rendered: "They can be enabled by setting the `COREV_PULP` parameter."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: permitted
+  keyword: can be enabled
+  derivation: inferred
+  subject: COREV_PULP (parameter)
+  condition: COREV_PULP = 0
+  configs: []
+  excluded: unverified-config
+  interpretation: With COREV_PULP = 0 there are no hardware loops (the instructions are illegal). v2 has COREV_PULP = 1, where they are always enabled, so the rule's only content is about a configuration out of scope.
+- norm_rule_id: CV32E40P-hwloop-specs-03
+  text: "Hardware loops make executing a piece of code multiple times possible, without the overhead of branches penalty or updating a counter."
+  text_rendered: "Hardware loops make executing a piece of code multiple times possible, without the overhead of branches penalty or updating a counter."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: required
+  keyword: make ... possible (descriptive present)
+  derivation: inferred
+  subject: hardware loops (purpose)
+  excluded: untestable
+  note: Describes the purpose; the testable content (zero stall cycles) is in CV32E40P-hwloop-specs-04.
+- norm_rule_id: CV32E40P-hwloop-specs-04
+  text: "Hardware loops involve zero stall cycles for jumping to the first instruction of a loop."
+  text_rendered: "Hardware loops involve zero stall cycles for jumping to the first instruction of a loop."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: required
+  keyword: involve zero stall cycles (descriptive present)
+  derivation: inferred
+  subject: hardware loop timing
+  interpretation: 'The jump from the last instruction of a loop body back to its start adds no cycle: observable with mcycle/minstret, or the instruction-fetch and retirement timing at the ports.'
+- norm_rule_id: CV32E40P-hwloop-specs-05
+  text: "A hardware loop is defined by its start address (pointing to the first instruction in the loop), its end address (pointing to the instruction just after the last one executed by the loop) and a counter that is decremented every time the last instruction of the loop body is executed."
+  text_rendered: "A hardware loop is defined by its start address (pointing to the first instruction in the loop), its end address (pointing to the instruction just after the last one executed by the loop) and a counter that is decremented every time the last instruction of the loop body is executed."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: required
+  keyword: is defined by / is decremented (descriptive present)
+  derivation: inferred
+  subject: hardware loop (start, end, count)
+  interpretation: Each time the instruction at end - 4 executes while count > 0, count is decremented; if the new count is non-zero execution continues at start, otherwise at end.
+- norm_rule_id: CV32E40P-hwloop-specs-06
+  text: "CV32E40P contains two hardware loop register sets to support nested hardware loops, each of them can store these three values in separate flip flops which are mapped in the CSR address space."
+  text_rendered: "CV32E40P contains two hardware loop register sets to support nested hardware loops, each of them can store these three values in separate flip flops which are mapped in the CSR address space."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: required
+  keyword: contains (descriptive present)
+  derivation: inferred
+  subject: hardware loop register sets 0 and 1
+  interpretation: Two independent loops (0 and 1), each with its start, end and count readable as CSRs (lpstart0/1, lpend0/1, lpcount0/1). "separate flip flops" is RTL organisation and not part of the rule.
+  note: The CSRs are defined in control_status_registers.adoc.
+- norm_rule_id: CV32E40P-hwloop-specs-07
+  text: "Loop number 0 has higher priority than loop number 1 in a nested loop configuration, meaning that loop 0 represents the inner loop and loop 1 is the outer loop."
+  text_rendered: "Loop number 0 has higher priority than loop number 1 in a nested loop configuration, meaning that loop 0 represents the inner loop and loop 1 is the outer loop."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  strength: required
+  keyword: has higher priority (descriptive present)
+  derivation: inferred
+  subject: hardware loop priority
+  flags:
+  - uncertain
+  interpretation: The constraints require loop 0 to be the inner loop and its end to be at least 8 bytes before loop 1's, so a program that follows them never makes the priority observable.
+  applies_to: software
+  excluded: software
+  note: 'Review 2026-11-13: excluded as software. The constraints make it a rule on programs: nest loop 0 inside loop 1 (part 7 of CV32E40P-hardware-loop-constraints-05).'
+# ---------------------------------------------------------------------------------------- § hardware-loop-constraints
+- norm_rule_id: CV32E40P-hardware-loop-constraints-01
+  text: "`Violation of these constraints will not generate any hardware exception`"
+  text_rendered: "`Violation of these constraints will not generate any hardware exception`"
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: prohibited
+  keyword: will not generate
+  derivation: explicit
+  subject: HWLoop constraint violations
+  interpretation: 'Breaking any of the HWLoop constraints (CV32E40P-hardware-loop-constraints-05) raises no exception: no trap is taken because of it.'
+  note: The sentence also says the behaviour is undefined (CV32E40P-hardware-loop-constraints-02, excluded).
+- norm_rule_id: CV32E40P-hardware-loop-constraints-02
+  text: "behaviour is undefined"
+  text_rendered: "behaviour is undefined"
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: unspecified
+  keyword: undefined
+  derivation: explicit
+  subject: HWLoop constraint violations
+  excluded: unspecified
+  flags:
+  - mixed
+  note: 'Review 2026-11-13: the excluded part of a mixed sentence; the rest of it is the next rule.'
+- norm_rule_id: CV32E40P-hardware-loop-constraints-03
+  text: "In order to catch *as early as possible* those software exceptions when executing a program either on a verification Reference Model or on a virtual platform Instruction Set Simulator, `those model/simulation platforms should generate an error` with a meaningfull message related to Hardware Loops constraints violation."
+  text_rendered: "In order to catch as early as possible those software exceptions when executing a program either on a verification Reference Model or on a virtual platform Instruction Set Simulator, `those model/simulation platforms should generate an error` with a meaningfull message related to Hardware Loops constraints violation."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: recommended
+  keyword: should generate an error
+  derivation: explicit
+  subject: reference models and instruction-set simulators
+  excluded: hw-should
+  note: "A requirement on reference models (profile: Software constraints), not on the core or its programs. Typo \"meaningfull\" left as published. Review 2026-11-17: hw-should, not untestable: an implementation may be a reference model or an instruction-set simulator, and this is a \"should\" on such an implementation."
+- norm_rule_id: CV32E40P-hardware-loop-constraints-04
+  text: "Those constraint checks could be done only for each instruction in the hardware loop body, meaning when (lpstartX \\<= PC \\<= lpendX - 4) and (lpcountX > 0)."
+  text_rendered: "Those constraint checks could be done only for each instruction in the hardware loop body, meaning when (lpstartX <= PC <= lpendX - 4) and (lpcountX > 0)."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: permitted
+  keyword: could be done
+  derivation: explicit
+  subject: reference models and instruction-set simulators
+  excluded: hw-may
+  note: "A requirement on reference models (see CV32E40P-hardware-loop-constraints-03). Review 2026-11-17: hw-may, not untestable, as for CV32E40P-hardware-loop-constraints-03."
+- norm_rule_id: CV32E40P-hardware-loop-constraints-05
+  text: "The HWLoop constraints are:"
+  text_rendered: "The HWLoop constraints are:"
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: must (each item) / must be respected
+  derivation: explicit
+  subject: programs using hardware loops
+  applies_to: software
+  note: 'Kept as a constraint on test programs (profile: Software constraints). Violations raise no exception (CV32E40P-hardware-loop-constraints-01) and the behaviour is undefined.'
+  restatements:
+  - text: "Following constraints must be respected by any toolchain compiler or by hand-written assembly code."
+    text_rendered: "Following constraints must be respected by any toolchain compiler or by hand-written assembly code."
+    location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  parts:
+  - text: "HWLoop starti, endi, setupi and setup instructions addresses must be 32-bit aligned (PC-related instructions)."
+    text_rendered: "HWLoop starti, endi, setupi and setup instructions addresses must be 32-bit aligned (PC-related instructions)."
+  - text: "Start and End addresses of an HWLoop body must be 32-bit aligned."
+    text_rendered: "Start and End addresses of an HWLoop body must be 32-bit aligned."
+  - text: "End Address must be strictly greater than Start Address."
+    text_rendered: "End Address must be strictly greater than Start Address."
+  - text: "HWLoop #0 (resp. #1) start and end addresses *must not be modified* if HWLoop #0 (resp. #1) count is different than 0."
+    text_rendered: "HWLoop #0 (resp. #1) start and end addresses must not be modified if HWLoop #0 (resp. #1) count is different than 0."
+    strength: prohibited
+  - text: "End address of an HWLoop must point to the instruction just after the last one of the HWLoop body."
+    text_rendered: "End address of an HWLoop must point to the instruction just after the last one of the HWLoop body."
+  - text: "HWLoop body must contain at least 3 instructions."
+    text_rendered: "HWLoop body must contain at least 3 instructions."
+  - text: "When both loops are nested, at least 1 instruction should be present between last innermost HWLoop (must be #0) instruction and last outermost HWLoop (must be #1) instruction. In other words the End address of the outermost HWLoop must be at least 8 bytes further than the End address of the innermost HWLoop (HWLoop[1].endaddress >= HWLoop[0].endaddress + 8)."
+    text_rendered: "When both loops are nested, at least 1 instruction should be present between last innermost HWLoop (must be #0) instruction and last outermost HWLoop (must be #1) instruction. In other words the End address of the outermost HWLoop must be at least 8 bytes further than the End address of the innermost HWLoop (HWLoop[1].endaddress >= HWLoop[0].endaddress + 8)."
+    condition: both loops are nested
+    note: '"should" in the first sentence, "must" in the second, which restates it; required, as an item of a list that must be respected.'
+  - text: "HWLoop must always be entered from its start location (no branch/jump to a location inside a HWLoop body)."
+    text_rendered: "HWLoop must always be entered from its start location (no branch/jump to a location inside a HWLoop body)."
+  - text: "No HWLoop #0 (resp. #1) CSR should be modified inside the HWLoop #0 (resp. #1) body."
+    text_rendered: "No HWLoop #0 (resp. #1) CSR should be modified inside the HWLoop #0 (resp. #1) body."
+    strength: prohibited
+    note: '"should", but an item of a list that must be respected: prohibited.'
+  - text: "No Compressed instructions (RVC) allowed in the HWLoop body."
+    text_rendered: "No Compressed instructions (RVC) allowed in the HWLoop body."
+    strength: prohibited
+  - text: "No jump or branch instructions allowed in the HWLoop body."
+    text_rendered: "No jump or branch instructions allowed in the HWLoop body."
+    strength: prohibited
+  - text: "No memory ordering instructions (fence, fence.i) allowed in the HWLoop body."
+    text_rendered: "No memory ordering instructions (fence, fence.i) allowed in the HWLoop body."
+    strength: prohibited
+  - text: "No privileged instructions (mret, dret, wfi) allowed in the HWLoop body, except for ebreak and ecall."
+    text_rendered: "No privileged instructions (mret, dret, wfi) allowed in the HWLoop body, except for ebreak and ecall."
+    strength: prohibited
+- norm_rule_id: CV32E40P-hardware-loop-constraints-06
+  text: "In order to use hardware loops, the compiler needs to setup the loops beforehand with cv.start/i, cv.end/i, cv.count/i or cv.setup/i instructions."
+  text_rendered: "In order to use hardware loops, the compiler needs to setup the loops beforehand with cv.start/i, cv.end/i, cv.count/i or cv.setup/i instructions."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: needs to
+  derivation: explicit
+  subject: compiler
+  applies_to: software
+  flags:
+  - scenario
+  note: "How a program sets up a loop; the instructions are defined in instruction_set_extensions.adoc. Review 2026-11-17: kept as a scenario: a DV plan sets up hardware loops with each of these instructions."
+- norm_rule_id: CV32E40P-hardware-loop-constraints-07
+  text: "The compiler will use HWLoop automatically whenever possible without the need of assembly."
+  text_rendered: "The compiler will use HWLoop automatically whenever possible without the need of assembly."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: will use
+  derivation: explicit
+  subject: compiler
+  applies_to: software
+  excluded: software
+- norm_rule_id: CV32E40P-hardware-loop-constraints-08
+  text: "For debugging, interrupts and context switches, the hardware loop registers are mapped into the CSR custom read-only address space."
+  text_rendered: "For debugging, interrupts and context switches, the hardware loop registers are mapped into the CSR custom read-only address space."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: are mapped (descriptive present)
+  derivation: inferred
+  subject: hardware loop CSRs
+  interpretation: lpstart0/1, lpend0/1 and lpcount0/1 have addresses in the custom read-only CSR space, so csrr reads them.
+  note: The addresses are in control_status_registers.adoc.
+- norm_rule_id: CV32E40P-hardware-loop-constraints-09
+  text: "To read them csrr instructions should be used and to write them register flavour of hardware loop instructions should be used."
+  text_rendered: "To read them csrr instructions should be used and to write them register flavour of hardware loop instructions should be used."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: recommended
+  keyword: should be used
+  derivation: explicit
+  subject: programs using hardware loop CSRs
+  applies_to: software
+  flags:
+  - scenario
+  note: "Review 2026-11-17: kept as a scenario: a DV plan reads the hardware loop CSRs with csrr and writes them with the register flavour of the hardware loop instructions, as save and restore does."
+- norm_rule_id: CV32E40P-hardware-loop-constraints-10
+  text: "Using csrw instructions to write hardware loop registers will generate an illegal instruction exception."
+  text_rendered: "Using csrw instructions to write hardware loop registers will generate an illegal instruction exception."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: will generate
+  derivation: explicit
+  subject: hardware loop CSRs (csrw)
+  flags:
+  - uncertain
+  interpretation: Any CSR instruction that writes a hardware loop CSR (csrrw, csrrwi, and csrrs/csrrc/csrrsi/csrrci with a non-zero rs1 or uimm), not only the csrw pseudo-instruction, raises an illegal instruction exception.
+  note: 'Review 2026-11-13: kept as a direct test target, although it follows from CV32E40P-hardware-loop-constraints-08 and PRIV-_csr_address_mapping_conventions-06 ("Attempts to write a read-only CSR address raise illegal-instruction exceptions."); "csrw" read as any CSR instruction that writes.'
+- norm_rule_id: CV32E40P-hardware-loop-constraints-11
+  text: "As HWLoop feature is enabled as soon as lpcountX > 0"
+  text_rendered: "As HWLoop feature is enabled as soon as lpcountX > 0"
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: is enabled as soon as (descriptive present)
+  derivation: inferred
+  subject: hardware loop activation
+  interpretation: Loop X is active (the end-of-loop jump happens) whenever lpcountX > 0, and only then.
+- norm_rule_id: CV32E40P-hardware-loop-constraints-12
+  text: "lpstartX and lpendX *must* be programmed *before* lpcountX to avoid unexpected behavior."
+  text_rendered: "lpstartX and lpendX must be programmed before lpcountX to avoid unexpected behavior."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: required
+  keyword: must
+  derivation: explicit
+  subject: programs using hardware loops
+  applies_to: software
+  note: 'Kept as a constraint on test programs (profile: Software constraints).'
+- norm_rule_id: CV32E40P-hardware-loop-constraints-13
+  text: "For HWLoop where body contains up to 30 instructions, it is always better to use cv.setup* instructions which are updating all 3 HWLoop CSRs in the same cycle."
+  text_rendered: "For HWLoop where body contains up to 30 instructions, it is always better to use cv.setup* instructions which are updating all 3 HWLoop CSRs in the same cycle."
+  location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  strength: recommended
+  keyword: it is always better
+  derivation: explicit
+  subject: programs using hardware loops
+  applies_to: software
+  excluded: software
+  note: What cv.setup/cv.setupi do is defined in instruction_set_extensions.adoc.
+# ------------------------------------------------------------------ § application-and-ebreak-ecall-exception-handlers
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-01
+  text: "When an ebreak or an ecall instruction is used in an application, special care should be given for their respective exception handler in case those instructions are the last one of an HWLoop."
+  text_rendered: "When an ebreak or an ecall instruction is used in an application, special care should be given for their respective exception handler in case those instructions are the last one of an HWLoop."
+  location: "docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)"
+  strength: recommended
+  keyword: should
+  derivation: explicit
+  subject: ebreak/ecall exception handlers
+  applies_to: software
+  excluded: software
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-02
+  text: "Those handlers should manage MEPC and lpcountX CSRs updates"
+  text_rendered: "Those handlers should manage MEPC and lpcountX CSRs updates"
+  location: "docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)"
+  strength: recommended
+  keyword: should
+  derivation: explicit
+  subject: ebreak/ecall exception handlers
+  applies_to: software
+  excluded: software
+  flags:
+  - mixed
+  note: 'Review 2026-11-13: the excluded part of a mixed sentence; the rest of it is the next rule.'
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-03
+  text: "an hw loop early-exit could happen if not done."
+  text_rendered: "an hw loop early-exit could happen if not done."
+  location: "docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)"
+  strength: required
+  keyword: could happen
+  derivation: inferred
+  subject: ebreak/ecall as the last instruction of a hardware loop
+  flags:
+  - uncertain
+  interpretation: When ebreak or ecall is the last instruction of a hardware loop, the core takes the exception with mepc = its address and does not decrement lpcountX or jump back to the loop start; returning with mret to mepc + 4 leaves the loop. The smart-code list (CV32E40P-application-and-ebreak-ecall-exception-handlers-04) relies on this.
+  note: 'Review 2026-11-13: kept as a hardware rule, with this reading.'
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-04
+  text: "At the end of the handlers after restoring the context/CSRs, a piece of smart code should be added with following highest to lowest order of priority:"
+  text_rendered: "At the end of the handlers after restoring the context/CSRs, a piece of smart code should be added with following highest to lowest order of priority:"
+  location: "docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)"
+  strength: recommended
+  keyword: should be added
+  derivation: explicit
+  subject: ebreak/ecall exception handlers
+  applies_to: software
+  flags:
+  - scenario
+  note: "Review 2026-11-17: kept as a scenario: ebreak or ecall as the last instruction of a hardware loop, with a handler that applies this fix-up and resumes the loop (CV32E40P-application-and-ebreak-ecall-exception-handlers-03 is the check). CV32E40P-application-and-ebreak-ecall-exception-handlers-01 and -02 are its motivation and stay excluded."
+  parts:
+  - text: "if MEPC = lpend0 - 4 and lpcount0 > 1 then MEPC should be set to lpstart0 and lpcount0 should be decremented by 1,"
+    text_rendered: "if MEPC = lpend0 - 4 and lpcount0 > 1 then MEPC should be set to lpstart0 and lpcount0 should be decremented by 1,"
+  - text: "else if MEPC = lpend0 - 4 and lpcount0 = 1 then MEPC should be incremented by 4 and lpcount0 should be decremented by 1,"
+    text_rendered: "else if MEPC = lpend0 - 4 and lpcount0 = 1 then MEPC should be incremented by 4 and lpcount0 should be decremented by 1,"
+  - text: "else if MEPC = lpend1 - 4 and lpcount1 > 1 then MEPC should be set to lpstart1 and lpcount1 should be decremented by 1,"
+    text_rendered: "else if MEPC = lpend1 - 4 and lpcount1 > 1 then MEPC should be set to lpstart1 and lpcount1 should be decremented by 1,"
+  - text: "else if MEPC = lpend1 - 4 and lpcount1 = 1 then MEPC should be incremented by 4 and lpcount1 should be decremented by 1,"
+    text_rendered: "else if MEPC = lpend1 - 4 and lpcount1 = 1 then MEPC should be incremented by 4 and lpcount1 should be decremented by 1,"
+  - text: "else if (lpstart0 \\<= MEPC < lpend0 - 4) or (lpstart1 \\<= MEPC < lpend1 - 4) then MEPC should be incremented by 4,"
+    text_rendered: "else if (lpstart0 <= MEPC < lpend0 - 4) or (lpstart1 <= MEPC < lpend1 - 4) then MEPC should be incremented by 4,"
+  - text: "else if instruction at MEPC location is either ecall or ebreak then MEPC should be incremented by 4,"
+    text_rendered: "else if instruction at MEPC location is either ecall or ebreak then MEPC should be incremented by 4,"
+  - text: "else if instruction at MEPC location location is c.ebreak then MEPC should be incremented by 2."
+    text_rendered: "else if instruction at MEPC location location is c.ebreak then MEPC should be incremented by 2."
+# ----------------------------------------------------------------------------------------------- § interrupt-handlers
+- norm_rule_id: CV32E40P-interrupt-handlers-01
+  text: "When an interrupt is happening on the last HWLoop instruction, its execution is cancelled, its address is saved in MEPC and its execution will be resumed when returning from interrupt handler."
+  text_rendered: "When an interrupt is happening on the last HWLoop instruction, its execution is cancelled, its address is saved in MEPC and its execution will be resumed when returning from interrupt handler."
+  location: "docs/source/corev_hw_loop.adoc § interrupt-handlers (Interrupt handlers)"
+  strength: required
+  keyword: is cancelled / is saved / will be resumed
+  derivation: inferred
+  subject: interrupt on the last instruction of a hardware loop
+  note: Saving the interrupted instruction's address in mepc is standard RISC-V; what this rule adds is that the last loop instruction is the one interrupted, with lpcountX not yet decremented.
+- norm_rule_id: CV32E40P-interrupt-handlers-02
+  text: "There is nothing special to be done in those interrupt handlers with respect to MEPC and lpcountX updates (except HWloop CSRs save/restore mentioned below),"
+  text_rendered: "There is nothing special to be done in those interrupt handlers with respect to MEPC and lpcountX updates (except HWloop CSRs save/restore mentioned below),"
+  location: "docs/source/corev_hw_loop.adoc § interrupt-handlers (Interrupt handlers)"
+  strength: permitted
+  keyword: nothing special to be done
+  derivation: explicit
+  subject: interrupt handlers
+  applies_to: software
+  excluded: software
+  flags:
+  - mixed
+  note: 'Review 2026-11-13: the excluded part of a mixed sentence; the rest of it is the next rule.'
+- norm_rule_id: CV32E40P-interrupt-handlers-03
+  text: "they will be correctly managed by design when executing this last HWLoop instruction after interrupt handler execution."
+  text_rendered: "they will be correctly managed by design when executing this last HWLoop instruction after interrupt handler execution."
+  location: "docs/source/corev_hw_loop.adoc § interrupt-handlers (Interrupt handlers)"
+  strength: required
+  keyword: will be correctly managed
+  derivation: inferred
+  subject: return from interrupt to the last instruction of a hardware loop
+  interpretation: 'After mret to the last loop instruction, the loop continues exactly as if it had not been interrupted: the instruction executes once, lpcountX is decremented once, and execution continues at lpstartX or lpendX.'
+# ---------------------------------------------------------------------------- § illegal-instruction-exception-handler
+- norm_rule_id: CV32E40P-illegal-instruction-exception-handler-01
+  text: "Depending if an application is going to resume or not after Illegal instruction exception handler, same MEPC/HWLoops CSRs management than ebreak/ecall could be necessary."
+  text_rendered: "Depending if an application is going to resume or not after Illegal instruction exception handler, same MEPC/HWLoops CSRs management than ebreak/ecall could be necessary."
+  location: "docs/source/corev_hw_loop.adoc § illegal-instruction-exception-handler (Illegal instruction exception handler)"
+  strength: permitted
+  keyword: could be necessary
+  derivation: explicit
+  subject: illegal-instruction handler
+  applies_to: software
+  flags:
+  - scenario
+  note: "Review 2026-11-17: kept as a scenario: an illegal instruction as the last instruction of a hardware loop, with a handler that resumes the program. Whether the early exit of CV32E40P-application-and-ebreak-ecall-exception-handlers-03 also applies here is an open question for the manual's authors."
+# --------------------------------------------------------------------------------------------------------- § debugger
+- norm_rule_id: CV32E40P-debugger-01
+  text: "If ebreak is used to enter in Debug Mode (<<ebreak_scenario_2>>) and put at the last instruction location of an HWLoop, same management than above should be done but on DPC rather than on MEPC."
+  text_rendered: "If ebreak is used to enter in Debug Mode (Scenario 2 : Enter Debug Mode) and put at the last instruction location of an HWLoop, same management than above should be done but on DPC rather than on MEPC."
+  location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  strength: recommended
+  keyword: should be done
+  derivation: explicit
+  subject: debug program
+  applies_to: software
+  flags:
+  - scenario
+  note: "Review 2026-11-17: kept as a scenario: ebreak entering Debug Mode at the last instruction of a hardware loop, with a debug program that applies the fix-up to dpc."
+- norm_rule_id: CV32E40P-debugger-02
+  text: "When ebreak instruction is used as Software Breakpoint by a debugger when in debug mode and is placed at the last instruction location of an HWLoop in instruction memory, no special management is foreseen."
+  text_rendered: "When ebreak instruction is used as Software Breakpoint by a debugger when in debug mode and is placed at the last instruction location of an HWLoop in instruction memory, no special management is foreseen."
+  location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  strength: permitted
+  keyword: no special management is foreseen
+  derivation: explicit
+  subject: debugger
+  applies_to: software
+  excluded: software
+- norm_rule_id: CV32E40P-debugger-03
+  text: "When executing the Software Breakpoint/ebreak instruction, control is given back to the debugger which will manage the different cases."
+  text_rendered: "When executing the Software Breakpoint/ebreak instruction, control is given back to the debugger which will manage the different cases."
+  location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  strength: required
+  keyword: is given back (descriptive present)
+  derivation: inferred
+  subject: ebreak as a software breakpoint at the last instruction of a hardware loop
+  interpretation: An ebreak at the last loop instruction enters Debug Mode like any other software breakpoint (dpc = its address, lpcountX unchanged).
+  note: Debug Mode entry is defined in debug.adoc (cross-reference).
+- norm_rule_id: CV32E40P-debugger-04
+  text: "a Single-Step command is executed on this last instruction (with design updating PC and lpcountX to correct values)"
+  text_rendered: "a Single-Step command is executed on this last instruction (with design updating PC and lpcountX to correct values)"
+  location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  strength: required
+  keyword: with design updating (descriptive present)
+  derivation: inferred
+  subject: single-stepping the last instruction of a hardware loop
+  interpretation: Single-stepping the last loop instruction executes it once, decrements lpcountX once and leaves dpc at lpstartX or lpendX, as without single-stepping.
+  note: The rest of the sentence describes what the debugger does (informative example).
+- norm_rule_id: CV32E40P-debugger-05
+  text: "When ecall instruction is used by a debugger to execute System Calls and is placed at the last instruction location of an HWLoop in instruction memory, debugger ecall handler in debug program should do the same than described above for application case."
+  text_rendered: "When ecall instruction is used by a debugger to execute System Calls and is placed at the last instruction location of an HWLoop in instruction memory, debugger ecall handler in debug program should do the same than described above for application case."
+  location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  strength: recommended
+  keyword: should do the same
+  derivation: explicit
+  subject: debug program
+  applies_to: software
+  flags:
+  - scenario
+  note: "Review 2026-11-17: kept as a scenario: a debugger's ecall at the last instruction of a hardware loop, with the debug program's ecall handler applying the fix-up."
+# ------------------------------------------------------------------------------------- § hwloop-csrs-save-and-restore
+- norm_rule_id: CV32E40P-hwloop-csrs-save-and-restore-01
+  text: "As synchronous/asynchronous exception or a debug event happening during HWloop execution is interrupting the normal HWloop execution, special care should be given to HWloop CSRs in case any exception handler or debug program is going to use HWloop feature (or even just call functions using them like memmove, memcpy\\...)."
+  text_rendered: "As synchronous/asynchronous exception or a debug event happening during HWloop execution is interrupting the normal HWloop execution, special care should be given to HWloop CSRs in case any exception handler or debug program is going to use HWloop feature (or even just call functions using them like memmove, memcpy...)."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-csrs-save-and-restore (HWloop CSRs save and restore)"
+  strength: recommended
+  keyword: should be given
+  derivation: explicit
+  subject: exception handlers and debug programs
+  applies_to: software
+  excluded: software
+- norm_rule_id: CV32E40P-hwloop-csrs-save-and-restore-02
+  text: "So HWloop CSRs save/restore should be added together with the general purpose registers to exception handlers or debug program."
+  text_rendered: "So HWloop CSRs save/restore should be added together with the general purpose registers to exception handlers or debug program."
+  location: "docs/source/corev_hw_loop.adoc § hwloop-csrs-save-and-restore (HWloop CSRs save and restore)"
+  strength: recommended
+  keyword: should be added
+  derivation: explicit
+  subject: exception handlers and debug programs
+  applies_to: software
+  flags:
+  - scenario
+  note: "Review 2026-11-17: kept as a scenario: an exception handler or debug program that itself uses a hardware loop, entered during a hardware loop, saving and restoring the hardware loop CSRs. CV32E40P-hwloop-csrs-save-and-restore-01 is its motivation and stays excluded."
+
+assumptions:
+# ---------------------------------------------------------------------------------------------------- § corev_hw_loop
+- assumption_id: CV32E40P-corev_hw_loop-A01
+  norm_rule_id: CV32E40P-hwloop-specs-02
+  conflict: false
+  clause:
+    text: "They can be enabled by setting the `COREV_PULP` parameter."
+    text_rendered: "They can be enabled by setting the `COREV_PULP` parameter."
+    location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  ambiguity: '"can be enabled" describes a parameter; only COREV_PULP = 0 makes it a rule.'
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: With COREV_PULP = 0 there are no hardware loops (the instructions are illegal). v2 has COREV_PULP = 1, where they are always enabled, so the rule''s only content is about a configuration out of scope.'
+  question: Is anything about hardware loops observable with COREV_PULP = 0, other than the cv.* instructions being illegal?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A02
+  norm_rule_id: CV32E40P-hwloop-specs-04
+  conflict: false
+  clause:
+    text: "Hardware loops involve zero stall cycles for jumping to the first instruction of a loop."
+    text_rendered: "Hardware loops involve zero stall cycles for jumping to the first instruction of a loop."
+    location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: The jump from the last instruction of a loop body back to its start adds no cycle: observable with mcycle/minstret, or the instruction-fetch and retirement timing at the ports.'
+  question: Does "zero stall cycles" hold for every loop body (including one that is just 3 instructions, and nested loops ending close together), and for both loops?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A03
+  norm_rule_id: CV32E40P-hwloop-specs-05
+  conflict: false
+  clause:
+    text: "A hardware loop is defined by its start address (pointing to the first instruction in the loop), its end address (pointing to the instruction just after the last one executed by the loop) and a counter that is decremented every time the last instruction of the loop body is executed."
+    text_rendered: "A hardware loop is defined by its start address (pointing to the first instruction in the loop), its end address (pointing to the instruction just after the last one executed by the loop) and a counter that is decremented every time the last instruction of the loop body is executed."
+    location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: Each time the instruction at end - 4 executes while count > 0, count is decremented; if the new count is non-zero execution continues at start, otherwise at end.'
+  question: When the last instruction of a loop body executes with lpcountX = 1, is lpcountX decremented to 0 and execution continued at lpendX?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A04
+  norm_rule_id: CV32E40P-hwloop-specs-06
+  conflict: false
+  clause:
+    text: "CV32E40P contains two hardware loop register sets to support nested hardware loops, each of them can store these three values in separate flip flops which are mapped in the CSR address space."
+    text_rendered: "CV32E40P contains two hardware loop register sets to support nested hardware loops, each of them can store these three values in separate flip flops which are mapped in the CSR address space."
+    location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: Two independent loops (0 and 1), each with its start, end and count readable as CSRs (lpstart0/1, lpend0/1, lpcount0/1). "separate flip flops" is RTL organisation and not part of the rule.'
+  question: Are lpstart0/1, lpend0/1 and lpcount0/1 the only hardware loop CSRs, and are they readable at all times?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A05
+  norm_rule_id: CV32E40P-hwloop-specs-07
+  conflict: false
+  clause:
+    text: "Loop number 0 has higher priority than loop number 1 in a nested loop configuration, meaning that loop 0 represents the inner loop and loop 1 is the outer loop."
+    text_rendered: "Loop number 0 has higher priority than loop number 1 in a nested loop configuration, meaning that loop 0 represents the inner loop and loop 1 is the outer loop."
+    location: "docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)"
+  ambiguity: Whether the priority is a hardware rule a test can observe.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: The constraints require loop 0 to be the inner loop and its end to be at least 8 bytes before loop 1''s, so a program that follows them never makes the priority observable.'
+  question: Is the priority of loop 0 over loop 1 observable in any program that respects the constraints?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: excluded as software (the constraints make loop 0 the inner loop).'
+- assumption_id: CV32E40P-corev_hw_loop-A06
+  norm_rule_id: CV32E40P-hardware-loop-constraints-01
+  conflict: false
+  clause:
+    text: "`Violation of these constraints will not generate any hardware exception`"
+    text_rendered: "`Violation of these constraints will not generate any hardware exception`"
+    location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: Breaking any of the HWLoop constraints (CV32E40P-hardware-loop-constraints-05) raises no exception: no trap is taken because of it.'
+  question: Does "will not generate any hardware exception" cover every constraint, including compressed, branch, fence and privileged instructions in the body?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A07
+  norm_rule_id: CV32E40P-hardware-loop-constraints-08
+  conflict: false
+  clause:
+    text: "For debugging, interrupts and context switches, the hardware loop registers are mapped into the CSR custom read-only address space."
+    text_rendered: "For debugging, interrupts and context switches, the hardware loop registers are mapped into the CSR custom read-only address space."
+    location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: lpstart0/1, lpend0/1 and lpcount0/1 have addresses in the custom read-only CSR space, so csrr reads them.'
+  question: At which addresses are the hardware loop CSRs, and can they be read from every privilege level the core supports?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A08
+  norm_rule_id: CV32E40P-hardware-loop-constraints-10
+  conflict: false
+  clause:
+    text: "Using csrw instructions to write hardware loop registers will generate an illegal instruction exception."
+    text_rendered: "Using csrw instructions to write hardware loop registers will generate an illegal instruction exception."
+    location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  ambiguity: '"csrw" is one pseudo-instruction; the other CSR instructions that write are not named.'
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: Any CSR instruction that writes a hardware loop CSR (csrrw, csrrwi, and csrrs/csrrc/csrrsi/csrrci with a non-zero rs1 or uimm), not only the csrw pseudo-instruction, raises an illegal instruction exception.'
+  question: Does every CSR instruction that writes a hardware loop CSR raise an illegal instruction exception, including csrrs/csrrc with a non-zero rs1?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: kept; csrw read as any CSR instruction that writes.'
+- assumption_id: CV32E40P-corev_hw_loop-A09
+  norm_rule_id: CV32E40P-hardware-loop-constraints-11
+  conflict: false
+  clause:
+    text: "As HWLoop feature is enabled as soon as lpcountX > 0"
+    text_rendered: "As HWLoop feature is enabled as soon as lpcountX > 0"
+    location: "docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: Loop X is active (the end-of-loop jump happens) whenever lpcountX > 0, and only then.'
+  question: Is a loop with lpcountX = 0 completely inactive, whatever lpstartX and lpendX are?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A10
+  norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-03
+  conflict: false
+  clause:
+    text: "an hw loop early-exit could happen if not done."
+    text_rendered: "an hw loop early-exit could happen if not done."
+    location: "docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)"
+  ambiguity: '"could happen" does not say what the core does when ebreak or ecall is the last loop instruction.'
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: When ebreak or ecall is the last instruction of a hardware loop, the core takes the exception with mepc = its address and does not decrement lpcountX or jump back to the loop start; returning with mret to mepc + 4 leaves the loop. The smart-code list (CV32E40P-application-and-ebreak-ecall-exception-handlers-04) relies on this.'
+  question: When ebreak or ecall is the last instruction of a loop, is mepc its address and is lpcountX left unchanged when the exception is taken?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: agreed with this reading; kept.'
+- assumption_id: CV32E40P-corev_hw_loop-A11
+  norm_rule_id: CV32E40P-interrupt-handlers-03
+  conflict: false
+  clause:
+    text: "they will be correctly managed by design when executing this last HWLoop instruction after interrupt handler execution."
+    text_rendered: "they will be correctly managed by design when executing this last HWLoop instruction after interrupt handler execution."
+    location: "docs/source/corev_hw_loop.adoc § interrupt-handlers (Interrupt handlers)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: After mret to the last loop instruction, the loop continues exactly as if it had not been interrupted: the instruction executes once, lpcountX is decremented once, and execution continues at lpstartX or lpendX.'
+  question: After mret to an interrupted last loop instruction, is lpcountX decremented exactly once?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A12
+  norm_rule_id: CV32E40P-debugger-03
+  conflict: false
+  clause:
+    text: "When executing the Software Breakpoint/ebreak instruction, control is given back to the debugger which will manage the different cases."
+    text_rendered: "When executing the Software Breakpoint/ebreak instruction, control is given back to the debugger which will manage the different cases."
+    location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: An ebreak at the last loop instruction enters Debug Mode like any other software breakpoint (dpc = its address, lpcountX unchanged).'
+  question: Does an ebreak at the last loop instruction enter Debug Mode with dpc = its address and lpcountX unchanged?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'
+- assumption_id: CV32E40P-corev_hw_loop-A13
+  norm_rule_id: CV32E40P-debugger-04
+  conflict: false
+  clause:
+    text: "a Single-Step command is executed on this last instruction (with design updating PC and lpcountX to correct values)"
+    text_rendered: "a Single-Step command is executed on this last instruction (with design updating PC and lpcountX to correct values)"
+    location: "docs/source/corev_hw_loop.adoc § debugger (Debugger)"
+  ambiguity: The text states the behaviour descriptively or loosely; how a test would observe it is not spelled out.
+  assumed_reading: 'Because the clause is ambiguous, this extraction assumes: Single-stepping the last loop instruction executes it once, decrements lpcountX once and leaves dpc at lpstartX or lpendX, as without single-stepping.'
+  question: When the last loop instruction is single-stepped, is dpc then lpstartX (or lpendX when lpcountX reaches 0), with lpcountX decremented once?
+  review:
+    status: accepted
+    date: '2026-11-13'
+    note: 'User 2026-11-13: reviewed with the kept and excluded rules; fine.'

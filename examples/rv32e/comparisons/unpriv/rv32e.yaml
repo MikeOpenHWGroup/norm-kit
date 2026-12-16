@@ -1,0 +1,55 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+run:
+  source: src/unpriv/rv32e.adoc
+  spec_commit: 1b9ca13819259df4b3bc87a7d7dcda06dd2fb6a9
+  docs_resources_commit: 1ba53de90df827246ac771e3cb8cc3cc124b0b1c
+  norm_rules_file: norm_rules/unpriv/rv32e.yaml
+  norm_rules_sha256: 3eb8f080d8d3b5f6e6d6386fbe46e85c22fc4b26395d9652261510d5346f749d
+  norm_rules_spec_commit: 1b9ca13819259df4b3bc87a7d7dcda06dd2fb6a9
+  date: '2026-12-15'
+  skill_version: '0.17'
+  skill_sha256: df9e5e5174c04be2216325507799661320db2bea019c2a80e8388fa0f3e36f60
+  script: tag-compare/scripts/compare_tags.py
+  script_sha256: 912d335b9c679e97f18fac91d6051a509e26cf935063b91f2c965bbc8ee6782b
+  normtags_sha256: e62f4e4cba9bd2964ee6d5821bd9e16091f4374e3444a7595db9998e59c20f43
+
+summary:
+  same: 0
+  split: 1
+  merged: 0
+  partial: 0
+  restatement: 0
+  norm_rule_tag_only: 0
+  excluded: 0
+  norm_rules_without_norm_rule_tags: 0
+  norm_rules_without_norm_rule_tags_excluded: 0
+
+norm_rule_tags:
+
+- norm_rule_tag: diff_rv32e_rv32i
+  form: paragraph
+  text: RV32E and RV64E use the same instruction-set encoding as RV32I and RV64I respectively, except that only registers `x0`{endash}``x15`` are provided. All encodings specifying the other registers `x16`{endash}``x31`` are reserved.
+  location: src/unpriv/rv32e.adoc § _rv32e_and_rv64e_instruction_set_encoding (RV32E and RV64E Instruction Set Encoding)
+  norm_rule_ids:
+  - UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-01
+  - UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-02
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  excluded_norm_rule_ids:
+  - UNPRIV-_rv32e_and_rv64e_instruction_set_encoding-02
+  relation: split
+  note: 'One upstream rule covers two sentences with different strengths: -01 (required: same encoding, only x0–x15) and -02 (reserved: x16–x31 encodings). Upstream''s own guide (''Reserved instructions, CSR fields, etc. use _rsv suffix''; ''Tag a complete clause'') supports two tags, e.g. rv32e_rv64e_enc and rv32e_rv64e_x16_x31_rsv. The name also omits RV64E/RV64I, which the text covers. Untagged restatements of -01 (rv32e intro; Programmers'' Model) are consistent with upstream; the Programmers'' Model sentence may be an upstream gap by analogy with rv64i_xreg_sz.'
+
+norm_rules_without_norm_rule_tags: []

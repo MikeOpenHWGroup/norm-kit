@@ -1,0 +1,37 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+branch: csrs-trial-b
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+files:
+  src/priv/csrs.adoc:
+    - tag: Zicsr_wlrl_read_full_encoding
+      start: "must always return the"
+      end: "value when read."
+      why: "FAULT 1: an inline tag inside a NOTE (CUI-csrs-3 as a tag-only fix)"
+    - replace: ". The value of the previous-width CSR is copied"
+      with: ". [[norm:Zicsr_width_modulation_copy]]The value of the previous-width CSR is copied"
+      why: "FAULT 2: a [[norm:]] anchor in the middle of a list item (tags nothing)"
+    - replace: "[#norm:Zicsr_wlrl_exception]#Implementations"
+      with: "[[norm:Zicsr_wlrl]]\n[#norm:Zicsr_wlrl_exception]#Implementations"
+      why: "FAULT 3: a duplicate ID (as a raw replace: `tag` refuses a name already in use)"
+    - untag: Zicsr_wlrl_deterministic
+      why: "FAULT 4: an existing ID removed"
+    - replace: "need only implement enough state bits"
+      with: "only need to implement enough state bits"
+      why: "FAULT 5: ratified wording changed"
+    - replace: "positions in the temporary register are set to zeros."
+      with: "positions in the temporary register are set to[#norm:Zicsr_width_modulation_zeros]#zeros#."
+      why: "FAULT 6: an inline tag right after a letter (not recognised)"

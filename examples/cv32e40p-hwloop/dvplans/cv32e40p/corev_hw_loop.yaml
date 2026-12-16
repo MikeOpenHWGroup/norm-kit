@@ -1,0 +1,865 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+run:
+  norm_rules_file: norm_rules/cv32e40p/corev_hw_loop.yaml
+  norm_rules_sha256: 8841125b28782004553bbfd2a2d969a07a5fd8f139aaca088e29092460a8d308
+  norm_rules_spec_commit: b353438ff469c030c89f6804f3b24a2852880e8b
+  comparison_file: comparisons/cv32e40p/corev_hw_loop.yaml
+  comparison_sha256: fc8cefe6b416b5d2f0d788f20e027a43799d8e6f346ebab7dbba801638c27398
+  date: '2026-11-18'
+  skill_version: '0.9'
+  skill_sha256: be792e90d4db5a0313b68f2439825c110e581af08e1d5100d1554ef2687f2dc0
+
+parameters:
+- name: COREV_PULP
+  allowed:
+  - 1
+  description: The CV32E40P v2 configuration verified (hardware loops present); COREV_PULP = 0 is out of scope (CV32E40P-hwloop-specs-02,
+    unverified-config).
+
+features:
+
+- feature_id: DVP-CV32E40P-corev_hw_loop-F01
+  title: Hardware loop operation
+  items:
+  - item_id: DVP-CV32E40P-corev_hw_loop-001
+    title: A hardware loop runs its body lpcount times and then continues at its end address
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hwloop-specs-01
+    - CV32E40P-hwloop-specs-05
+    norm_rule_tags:
+    - hwloop_start_end_count
+    - hwloop_supported
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A03
+    description: Hardware loops are supported (the cv.* hardware loop instructions are legal), and a loop defined by its start
+      address, end address and count executes the instruction at end - 4 once per iteration, decrementing the count each time;
+      it continues at start while the count is non-zero and at end when it reaches zero (reading accepted in CV32E40P-corev_hw_loop-A03).
+    stimulus:
+    - component: test_program
+      what: Loop 0 alone, loop 1 alone, and loop 0 nested inside loop 1; lpcount 1, 2 and a large value; bodies of 3 instructions
+        (the minimum) and of more. Body instructions of each kind the constraints allow (ALU, multiply/divide, load, store,
+        CSR read).
+    checks:
+    - component: arch_state_compare
+      what: The retired instruction stream, the general-purpose registers and lpcount0/1 after every retirement match the
+        reference model; in particular the instruction at end - 4 retires exactly lpcount times and is followed by start (count
+        still non-zero) or end (count 0).
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_iteration
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_nesting: alone, inner (loop 0 in loop 1), outer'
+      - 'cp_iteration: first, middle, last'
+      - 'cp_lpcount: 1, 2, 3..15, large'
+      - 'cp_body_length: 3, 4..8, more'
+      crosses:
+      - loop x nesting x iteration
+      - loop x lpcount
+      - loop x body_length
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-002
+    title: Two independent hardware loop register sets, readable as CSRs
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hwloop-specs-06
+    norm_rule_tags:
+    - hwloop_two_register_sets
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A04
+    description: Loops 0 and 1 each hold their own start, end and count, readable as lpstart0/1, lpend0/1 and lpcount0/1 (reading
+      accepted in CV32E40P-corev_hw_loop-A04).
+    stimulus:
+    - component: test_program
+      what: Program loop 0 and loop 1 with different start, end and count values, nested and one after the other; read all
+        six CSRs before, inside and after each loop.
+    checks:
+    - component: arch_state_compare
+      what: Every CSR read returns the reference model's value; writing one loop's registers never changes the other loop's.
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_csr_read
+      coverpoints:
+      - 'cp_csr: lpstart0, lpend0, lpcount0, lpstart1, lpend1, lpcount1'
+      - 'cp_when: before setup, inside the body, after the loop'
+      crosses:
+      - csr x when
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-003
+    title: The jump back to the loop start takes no stall cycle
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hwloop-specs-04
+    norm_rule_tags:
+    - hwloop_zero_stall_cycles
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A02
+    description: The jump from the last instruction of a loop body back to its first instruction adds no cycle (reading accepted
+      in CV32E40P-corev_hw_loop-A02).
+    stimulus:
+    - component: test_program
+      what: Loop 0 alone, loop 1 alone, and loop 0 nested inside loop 1; lpcount 1, 2 and a large value; bodies of 3 instructions
+        (the minimum) and of more; nested loops whose ends are 8 bytes apart (the closest the constraints allow).
+    - component: obi_imem
+      what: Instruction fetches with no wait states (so any stall comes from the core), and separately with random wait states
+        (to cover the property's precondition failing).
+    checks: []
+    properties:
+    - name: p_hwloop_zero_stall
+      directives:
+      - assert
+      - cover
+      abstract_description: While loop X is active and lpcountX > 1, when the instruction at lpendX - 4 retires and the instruction
+        fetches at lpstartX completed with no wait state, the instruction at lpstartX retires in the cycle after it, as a
+        sequential instruction would.
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_jump_back
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_nesting: alone, inner (loop 0 in loop 1), outer'
+      - 'cp_body_length: 3, 4..8, more'
+      crosses:
+      - loop x nesting x body_length
+    priority: high
+
+- feature_id: DVP-CV32E40P-corev_hw_loop-F02
+  title: Hardware loop constraints and CSR access
+  items:
+  - item_id: DVP-CV32E40P-corev_hw_loop-004
+    title: Test programs obey the hardware loop constraints
+    role: constraint
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-05
+    norm_rule_tags:
+    - hwloop_constraints
+    origin:
+    - norm-rule-text
+    description: Every test program that uses hardware loops obeys the 13 constraints of the manual's list, unless a DV item
+      knowingly breaks one (DVP-CV32E40P-corev_hw_loop-005).
+    stimulus:
+    - component: test_program
+      what: Programs with hardware loops, generated or hand-written.
+    constraints:
+    - component: test_program
+      what: 'Every hardware loop obeys each part of CV32E40P-hardware-loop-constraints-05: 32-bit aligned setup instructions
+        and loop addresses, end > start, start and end unchanged while the count is non-zero, end just after the last body
+        instruction, at least 3 body instructions, loop 0 inner with its end at least 8 bytes before loop 1''s, entry only
+        at the start, no write to the loop''s own CSRs in its body, and no compressed, jump, branch, fence, fence.i, mret,
+        dret or wfi instruction in the body (ebreak and ecall are allowed).'
+    checks: []
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_constraint_edges
+      coverpoints:
+      - 'cp_body_length: 3 (the minimum), more'
+      - 'cp_end_gap: 8 bytes (the minimum), more'
+      - 'cp_body_has: ebreak, ecall, neither'
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-005
+    title: Breaking a hardware loop constraint raises no exception
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-01
+    norm_rule_tags:
+    - hwloop_violation_no_exception
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A06
+    description: A program that breaks any of the hardware loop constraints takes no trap because of it (reading accepted
+      in CV32E40P-corev_hw_loop-A06). Its behaviour is otherwise undefined (CV32E40P-hardware-loop-constraints-02), so the
+      reference model is not compared after it (do_not_compare).
+    stimulus:
+    - component: test_program
+      what: One program per constraint of CV32E40P-hardware-loop-constraints-05, each breaking that one constraint (e.g. a
+        compressed instruction, a branch or a fence in the body; a 2-instruction body; loop 1 inside loop 0; a jump into the
+        body), and then leaving the loop by a path the program controls.
+      violates:
+      - CV32E40P-hardware-loop-constraints-05
+    checks: []
+    properties:
+    - name: p_hwloop_violation_no_trap
+      directives:
+      - assert
+      abstract_description: 'While a loop that breaks a constraint is active, no instruction of its body retires with a trap
+        whose cause is not that instruction''s own (an illegal instruction, a breakpoint, an ecall or a bus error): the constraint
+        itself raises no exception.'
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_violation
+      coverpoints:
+      - 'cp_constraint: each of the 13 parts'
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-006
+    title: Hardware loops are set up with each setup instruction
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-06
+    norm_rule_tags:
+    - hwloop_setup_instructions
+    origin:
+    - norm-rule-text
+    description: A program sets up hardware loops with cv.start/cv.starti, cv.end/cv.endi, cv.count/cv.counti and cv.setup/cv.setupi.
+    stimulus:
+    - component: test_program
+      what: Set up loop 0 and loop 1 with each setup instruction, register and immediate forms, alone (cv.setup/cv.setupi)
+        and in combination (cv.start, cv.end and cv.count in each order that programs start and end before count).
+    checks: []
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_setup
+      coverpoints:
+      - 'cp_instr: cv.start, cv.starti, cv.end, cv.endi, cv.count, cv.counti, cv.setup, cv.setupi'
+      - 'cp_loop: 0, 1'
+      crosses:
+      - instr x loop
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-007
+    title: The hardware loop CSRs are in the custom read-only CSR space
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-08
+    norm_rule_tags:
+    - hwloop_csrs_read_only
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A07
+    description: lpstart0/1, lpend0/1 and lpcount0/1 have addresses in the custom read-only CSR space and csrr reads them
+      (reading accepted in CV32E40P-corev_hw_loop-A07).
+    stimulus:
+    - component: test_program
+      what: csrr of each hardware loop CSR, with the loops idle and active.
+    checks:
+    - component: arch_state_compare
+      what: Each read returns the reference model's value, with no exception.
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_csr_address
+      coverpoints:
+      - 'cp_csr: the six hardware loop CSRs'
+      - 'cp_loop_state: idle, active'
+      crosses:
+      - csr x loop_state
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-008
+    title: Hardware loop CSRs are read with csrr and written with the register setup instructions
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-09
+    norm_rule_tags:
+    - hwloop_csr_access
+    origin:
+    - norm-rule-text
+    description: A program reads the hardware loop CSRs with csrr and writes them with the register forms of the setup instructions,
+      as a save and restore does.
+    stimulus:
+    - component: test_program
+      what: Read each hardware loop CSR with csrr into a register, then write the value back with cv.start, cv.end and cv.count
+        (register forms), for both loops.
+    checks: []
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_csr_restore
+      coverpoints:
+      - 'cp_csr: the six hardware loop CSRs'
+      - 'cp_write: cv.start, cv.end, cv.count'
+      crosses:
+      - csr x write (the matching pairs)
+    priority: low
+  - item_id: DVP-CV32E40P-corev_hw_loop-009
+    title: Any CSR instruction that writes a hardware loop CSR is illegal
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-10
+    norm_rule_tags:
+    - hwloop_csr_write_illegal
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A08
+    description: csrrw, csrrwi, and csrrs, csrrc, csrrsi or csrrci with a non-zero rs1 or uimm, to any hardware loop CSR,
+      raise an illegal instruction exception (reading accepted in CV32E40P-corev_hw_loop-A08; an open question asks
+      the authors to confirm it).
+    stimulus:
+    - component: test_program
+      what: Each CSR instruction that writes, to each hardware loop CSR, with the loops idle and active; also csrrs/csrrc
+        with rs1 = x0 and csrrsi/csrrci with uimm = 0, which do not write.
+    checks:
+    - component: arch_state_compare
+      what: The writing forms trap with mcause = illegal instruction and mepc = the instruction, and leave the CSR unchanged;
+        the non-writing forms read the CSR with no exception.
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_csr_write
+      coverpoints:
+      - 'cp_instr: csrrw, csrrs, csrrc, csrrwi, csrrsi, csrrci'
+      - 'cp_writes: yes, no (rs1 = x0 or uimm = 0)'
+      - 'cp_csr: the six hardware loop CSRs'
+      crosses:
+      - instr x writes x csr
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-010
+    title: A loop is active only while its count is non-zero
+    role: check
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-11
+    norm_rule_tags:
+    - hwloop_enabled_by_count
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A09
+    description: Loop X jumps back at its end only while lpcountX > 0 (reading accepted in CV32E40P-corev_hw_loop-A09).
+    stimulus:
+    - component: test_program
+      what: Program lpstartX and lpendX around a block of code and leave lpcountX at 0 (at reset, and after a loop has finished);
+        then set lpcountX > 0.
+    checks:
+    - component: arch_state_compare
+      what: With lpcountX = 0 the block runs once, straight through; with lpcountX > 0 it loops, as in the reference model.
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_inactive
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_count_zero: after reset, after a loop finished'
+      crosses:
+      - loop x count_zero
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-011
+    title: Test programs set lpstart and lpend before lpcount
+    role: constraint
+    norm_rule_ids:
+    - CV32E40P-hardware-loop-constraints-12
+    norm_rule_tags:
+    - hwloop_program_count_last
+    origin:
+    - norm-rule-text
+    description: Every test program writes lpstartX and lpendX before lpcountX.
+    stimulus:
+    - component: test_program
+      what: Programs that set up hardware loops with separate cv.start, cv.end and cv.count instructions.
+    constraints:
+    - component: test_program
+      what: lpstartX and lpendX are written before lpcountX (cv.setup and cv.setupi write all three together).
+    checks: []
+    coverage: []
+    priority: high
+
+- feature_id: DVP-CV32E40P-corev_hw_loop-F03
+  title: Exceptions and interrupts in hardware loops
+  items:
+  - item_id: DVP-CV32E40P-corev_hw_loop-012
+    title: ebreak or ecall as the last instruction of a loop exits the loop early
+    role: check
+    norm_rule_ids:
+    - CV32E40P-application-and-ebreak-ecall-exception-handlers-03
+    norm_rule_tags:
+    - hwloop_ebreak_ecall_last_instruction
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A10
+    description: When ebreak or ecall is the last instruction of a loop, the core takes the exception with mepc = its address
+      and neither decrements lpcountX nor jumps back; mret to mepc + 4 leaves the loop (reading accepted in CV32E40P-corev_hw_loop-A10;
+      an open question for the manual's authors).
+    stimulus:
+    - component: test_program
+      what: ebreak (with dcsr.ebreakm = 0) and ecall as the last body instruction of loop 0 and of loop 1, on the first, a
+        middle and the last iteration; a handler that returns to mepc + 4 with no fix-up.
+    checks:
+    - component: arch_state_compare
+      what: mcause and mepc are those of the ebreak or ecall, lpcountX is unchanged on entry, and after mret execution continues
+        at lpendX.
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_ebreak_ecall_last
+      coverpoints:
+      - 'cp_instr: ebreak, ecall'
+      - 'cp_loop: 0, 1'
+      - 'cp_iteration: first, middle, last'
+      crosses:
+      - instr x loop x iteration
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-013
+    title: A handler fix-up resumes the loop after ebreak or ecall at its end
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-application-and-ebreak-ecall-exception-handlers-04
+    norm_rule_tags:
+    - hwloop_ebreak_ecall_fixup
+    origin:
+    - norm-rule-text
+    description: An ebreak or ecall handler that applies the manual's 7-step fix-up of mepc and lpcountX resumes the loop
+      as if the instruction had not trapped.
+    stimulus:
+    - component: test_program
+      what: 'A handler with the fix-up, entered from ebreak and ecall placed so that each of the 7 cases applies: at the end
+        of loop 0 and of loop 1 with lpcount > 1 and = 1, inside a loop body, outside any loop (32-bit), and c.ebreak outside
+        any loop.'
+    checks: []
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_fixup
+      coverpoints:
+      - 'cp_case: each of the 7 cases of the fix-up'
+    priority: low
+  - item_id: DVP-CV32E40P-corev_hw_loop-014
+    title: An interrupt on the last instruction of a loop resumes the loop correctly
+    role: check
+    norm_rule_ids:
+    - CV32E40P-interrupt-handlers-01
+    - CV32E40P-interrupt-handlers-03
+    norm_rule_tags:
+    - hwloop_irq_last_instruction
+    - hwloop_irq_resume
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A11
+    description: An interrupt taken when the last loop instruction is next to retire cancels it and saves its address in mepc;
+      after mret it executes once, lpcountX is decremented once and the loop continues, with no fix-up in the handler (reading
+      accepted in CV32E40P-corev_hw_loop-A11).
+    stimulus:
+    - component: test_program
+      what: Loop 0 alone, loop 1 alone, and loop 0 nested inside loop 1; lpcount 1, 2 and a large value; bodies of 3 instructions
+        (the minimum) and of more; a handler with no loop fix-up.
+    - component: interrupt
+      what: Assert irq_i so that the interrupt is taken when the last loop instruction is next to retire, on the first, a
+        middle and the last iteration.
+    checks:
+    - component: arch_state_compare
+      what: mepc = the last loop instruction; after mret it retires once, lpcountX drops by 1, and execution continues at
+        lpstartX, or at lpendX on the last iteration.
+    properties:
+    - name: p_hwloop_irq_at_last
+      directives:
+      - cover
+      abstract_description: An interrupt is taken while the last instruction of an active hardware loop is next to retire.
+    coverage:
+    - component: interrupt_cov
+      covergroup: cg_hwloop_irq_last
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_nesting: alone, inner (loop 0 in loop 1), outer'
+      - 'cp_iteration: first, middle, last'
+      crosses:
+      - loop x nesting x iteration
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-015
+    title: An illegal instruction as the last instruction of a loop, with a handler that resumes
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-illegal-instruction-exception-handler-01
+    norm_rule_tags:
+    - hwloop_illegal_last_instruction
+    origin:
+    - norm-rule-text
+    origin_note: The manual states the early exit only for ebreak and ecall; whether it also applies to an illegal instruction
+      is an open question for the manual's authors. Until it is answered, the expected state after the handler is the reference model's.
+    description: An illegal instruction is the last instruction of a loop, and the illegal-instruction handler resumes the
+      program, with and without the ebreak/ecall fix-up.
+    stimulus:
+    - component: test_program
+      what: An illegal instruction as the last body instruction of loop 0 and of loop 1, on the first and the last iteration;
+        a handler that resumes at mepc + 4, with the fix-up and without it.
+    checks: []
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_illegal_last
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_iteration: first, last'
+      - 'cp_fixup: with, without'
+      crosses:
+      - loop x iteration x fixup
+    priority: medium
+
+- feature_id: DVP-CV32E40P-corev_hw_loop-F04
+  title: Debug in hardware loops
+  items:
+  - item_id: DVP-CV32E40P-corev_hw_loop-016
+    title: An ebreak software breakpoint at the end of a loop enters Debug Mode
+    role: check
+    norm_rule_ids:
+    - CV32E40P-debugger-03
+    norm_rule_tags:
+    - hwloop_ebreak_breakpoint
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A12
+    description: 'An ebreak at the last loop instruction, with dcsr.ebreakm = 1, enters Debug Mode like any software breakpoint:
+      dpc = its address, lpcountX unchanged (reading accepted in CV32E40P-corev_hw_loop-A12).'
+    stimulus:
+    - component: test_program
+      what: dcsr.ebreakm = 1 and ebreak as the last body instruction of loop 0 and of loop 1, on the first, a middle and the
+        last iteration; a debug program that reads dpc and lpcountX and resumes with dret.
+    checks:
+    - component: arch_state_compare
+      what: Debug Mode is entered with dpc = the ebreak's address and lpcountX unchanged.
+    coverage:
+    - component: debug_cov
+      covergroup: cg_hwloop_ebreak_debug
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_iteration: first, middle, last'
+      crosses:
+      - loop x iteration
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-017
+    title: Single-stepping the last instruction of a loop
+    role: check
+    norm_rule_ids:
+    - CV32E40P-debugger-04
+    norm_rule_tags:
+    - hwloop_single_step
+    origin:
+    - norm-rule-text
+    - accepted-reading
+    basis_assumption_ids:
+    - CV32E40P-corev_hw_loop-A13
+    description: Single-stepping the last loop instruction executes it once, decrements lpcountX once and leaves dpc at lpstartX,
+      or at lpendX when lpcountX reaches 0 (reading accepted in CV32E40P-corev_hw_loop-A13).
+    stimulus:
+    - component: debug
+      what: Assert debug_req_i to enter Debug Mode before the last loop instruction.
+    - component: test_program
+      what: A debug program that sets dcsr.step and returns with dret, single-stepping through the last loop instruction of
+        loop 0 and of loop 1, on a middle and the last iteration.
+    checks:
+    - component: arch_state_compare
+      what: After the step, dpc = lpstartX (or lpendX on the last iteration) and lpcountX has dropped by 1.
+    properties:
+    - name: p_hwloop_step_last
+      directives:
+      - cover
+      abstract_description: A single step retires the last instruction of an active hardware loop.
+    coverage:
+    - component: debug_cov
+      covergroup: cg_hwloop_single_step
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_iteration: middle, last'
+      crosses:
+      - loop x iteration
+    priority: high
+  - item_id: DVP-CV32E40P-corev_hw_loop-018
+    title: ebreak into Debug Mode at the end of a loop, with the fix-up applied to dpc
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-debugger-01
+    norm_rule_tags:
+    - hwloop_debug_ebreak_last_instruction
+    origin:
+    - norm-rule-text
+    description: ebreak at the last loop instruction enters Debug Mode, and the debug program applies the fix-up to dpc and
+      lpcountX before dret, resuming the loop.
+    stimulus:
+    - component: test_program
+      what: dcsr.ebreakm = 1 and ebreak as the last body instruction of loop 0 and of loop 1, lpcount > 1 and = 1; a debug
+        program with the fix-up on dpc.
+    checks: []
+    coverage:
+    - component: debug_cov
+      covergroup: cg_hwloop_debug_fixup
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_lpcount: 1, more'
+      crosses:
+      - loop x lpcount
+    priority: low
+  - item_id: DVP-CV32E40P-corev_hw_loop-019
+    title: A debugger's ecall at the end of a loop, with the fix-up in its ecall handler
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-debugger-05
+    norm_rule_tags:
+    - hwloop_debug_ecall_last_instruction
+    origin:
+    - norm-rule-text
+    description: A debugger places ecall at the last loop instruction to make a system call, and the debug program's ecall
+      handler applies the fix-up, resuming the loop.
+    stimulus:
+    - component: debug
+      what: Assert debug_req_i so the debug program can place the ecall.
+    - component: test_program
+      what: A debug program that writes ecall at the last body instruction of loop 0 and of loop 1 and resumes; an ecall handler
+        with the fix-up.
+    checks: []
+    coverage:
+    - component: debug_cov
+      covergroup: cg_hwloop_debug_ecall
+      coverpoints:
+      - 'cp_loop: 0, 1'
+      - 'cp_lpcount: 1, more'
+      crosses:
+      - loop x lpcount
+    priority: low
+
+- feature_id: DVP-CV32E40P-corev_hw_loop-F05
+  title: Saving and restoring the hardware loop CSRs
+  items:
+  - item_id: DVP-CV32E40P-corev_hw_loop-020
+    title: A handler or debug program that uses a hardware loop itself, entered during a loop
+    role: scenario
+    norm_rule_ids:
+    - CV32E40P-hwloop-csrs-save-and-restore-02
+    norm_rule_tags:
+    - hwloop_csrs_save_restore
+    origin:
+    - norm-rule-text
+    description: An exception handler, interrupt handler or debug program that saves the hardware loop CSRs with the general-purpose
+      registers, runs a hardware loop of its own, restores them and returns into the interrupted loop.
+    stimulus:
+    - component: test_program
+      what: Handlers and a debug program that save, use and restore loop 0 and loop 1.
+    - component: interrupt
+      what: Interrupts taken inside a loop body, including at its last instruction.
+    - component: debug
+      what: debug_req_i asserted inside a loop body.
+    checks: []
+    coverage:
+    - component: rvfi_cov
+      covergroup: cg_hwloop_nested_use
+      coverpoints:
+      - 'cp_entry: exception, interrupt, debug'
+      - 'cp_loop_used: 0, 1, both'
+      crosses:
+      - entry x loop_used
+    priority: low
+
+norm_rules:
+- norm_rule_id: CV32E40P-hwloop-specs-01
+  strength: required
+  norm_rule_tags:
+  - hwloop_supported
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-001
+- norm_rule_id: CV32E40P-hwloop-specs-02
+  strength: permitted
+  norm_rule_tags: []
+  item_ids: []
+  excluded: unverified-config
+- norm_rule_id: CV32E40P-hwloop-specs-03
+  strength: required
+  norm_rule_tags: []
+  item_ids: []
+  excluded: untestable
+- norm_rule_id: CV32E40P-hwloop-specs-04
+  strength: required
+  norm_rule_tags:
+  - hwloop_zero_stall_cycles
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-003
+- norm_rule_id: CV32E40P-hwloop-specs-05
+  strength: required
+  norm_rule_tags:
+  - hwloop_start_end_count
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-001
+- norm_rule_id: CV32E40P-hwloop-specs-06
+  strength: required
+  norm_rule_tags:
+  - hwloop_two_register_sets
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-002
+- norm_rule_id: CV32E40P-hwloop-specs-07
+  strength: required
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-hardware-loop-constraints-01
+  strength: prohibited
+  norm_rule_tags:
+  - hwloop_violation_no_exception
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-005
+- norm_rule_id: CV32E40P-hardware-loop-constraints-02
+  strength: unspecified
+  norm_rule_tags: []
+  item_ids: []
+  excluded: unspecified
+- norm_rule_id: CV32E40P-hardware-loop-constraints-03
+  strength: recommended
+  norm_rule_tags: []
+  item_ids: []
+  excluded: hw-should
+- norm_rule_id: CV32E40P-hardware-loop-constraints-04
+  strength: permitted
+  norm_rule_tags: []
+  item_ids: []
+  excluded: hw-may
+- norm_rule_id: CV32E40P-hardware-loop-constraints-05
+  strength: required
+  norm_rule_tags:
+  - hwloop_constraints
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-004
+- norm_rule_id: CV32E40P-hardware-loop-constraints-06
+  strength: required
+  norm_rule_tags:
+  - hwloop_setup_instructions
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-006
+- norm_rule_id: CV32E40P-hardware-loop-constraints-07
+  strength: required
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-hardware-loop-constraints-08
+  strength: required
+  norm_rule_tags:
+  - hwloop_csrs_read_only
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-007
+- norm_rule_id: CV32E40P-hardware-loop-constraints-09
+  strength: recommended
+  norm_rule_tags:
+  - hwloop_csr_access
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-008
+- norm_rule_id: CV32E40P-hardware-loop-constraints-10
+  strength: required
+  norm_rule_tags:
+  - hwloop_csr_write_illegal
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-009
+- norm_rule_id: CV32E40P-hardware-loop-constraints-11
+  strength: required
+  norm_rule_tags:
+  - hwloop_enabled_by_count
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-010
+- norm_rule_id: CV32E40P-hardware-loop-constraints-12
+  strength: required
+  norm_rule_tags:
+  - hwloop_program_count_last
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-011
+- norm_rule_id: CV32E40P-hardware-loop-constraints-13
+  strength: recommended
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-01
+  strength: recommended
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-02
+  strength: recommended
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-03
+  strength: required
+  norm_rule_tags:
+  - hwloop_ebreak_ecall_last_instruction
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-012
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-04
+  strength: recommended
+  norm_rule_tags:
+  - hwloop_ebreak_ecall_fixup
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-013
+- norm_rule_id: CV32E40P-interrupt-handlers-01
+  strength: required
+  norm_rule_tags:
+  - hwloop_irq_last_instruction
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-014
+- norm_rule_id: CV32E40P-interrupt-handlers-02
+  strength: permitted
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-interrupt-handlers-03
+  strength: required
+  norm_rule_tags:
+  - hwloop_irq_resume
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-014
+- norm_rule_id: CV32E40P-illegal-instruction-exception-handler-01
+  strength: permitted
+  norm_rule_tags:
+  - hwloop_illegal_last_instruction
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-015
+- norm_rule_id: CV32E40P-debugger-01
+  strength: recommended
+  norm_rule_tags:
+  - hwloop_debug_ebreak_last_instruction
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-018
+- norm_rule_id: CV32E40P-debugger-02
+  strength: permitted
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-debugger-03
+  strength: required
+  norm_rule_tags:
+  - hwloop_ebreak_breakpoint
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-016
+- norm_rule_id: CV32E40P-debugger-04
+  strength: required
+  norm_rule_tags:
+  - hwloop_single_step
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-017
+- norm_rule_id: CV32E40P-debugger-05
+  strength: recommended
+  norm_rule_tags:
+  - hwloop_debug_ecall_last_instruction
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-019
+- norm_rule_id: CV32E40P-hwloop-csrs-save-and-restore-01
+  strength: recommended
+  norm_rule_tags: []
+  item_ids: []
+  excluded: software
+- norm_rule_id: CV32E40P-hwloop-csrs-save-and-restore-02
+  strength: recommended
+  norm_rule_tags:
+  - hwloop_csrs_save_restore
+  item_ids:
+  - DVP-CV32E40P-corev_hw_loop-020
+
+do_not_compare:
+- norm_rule_id: CV32E40P-hardware-loop-constraints-02
+  outcome: 'The architectural state after a program breaks a hardware loop constraint (behaviour is undefined): only that
+    no exception is raised is checked (DVP-CV32E40P-corev_hw_loop-005).'

@@ -1,0 +1,31 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+pr: 3497
+branch: hyp-hgatp-vsatp-active
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+commit: 7fbbce7307291a716f0ba386b6ea2bd51f1e1893
+description: prs/hypervisor/04-hgatp-vsatp-active.md
+files:
+  src/priv/hypervisor.adoc:
+  - untag: vs_stage_speculative_a_bit
+  - tag: hgatp_op_active
+    before: The `hgatp` register
+  - tag: vsatp_op_active
+    start: The `vsatp` register is considered
+    end: '`hstatus`.HU=0.'
+  - tag: vs_stage_speculative_a_bit
+    start: However, even
+    end: is VS or VU.

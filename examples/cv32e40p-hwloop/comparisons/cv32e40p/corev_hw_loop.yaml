@@ -1,0 +1,344 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+run:
+  source: docs/source/corev_hw_loop.adoc
+  spec_tree:
+    build_record: adoc-out/cv32e40p/build-record.yaml
+    base_commit: b353438ff469c030c89f6804f3b24a2852880e8b
+    base_tree_clean: true
+    edits:
+    - file: prs/cv32e40p/corev_hw_loop-tags.edits.yaml
+      sha256: 06a8953616531983456f4e109a32034500376cf67e46fb29fdb9c4b2785e7f9a
+  source_sha256: 008c89d22dbe95c438418d5eff58dffe5dc8d826e608059a8b48531291bc8674
+  tags_rb: GitHubRepos/riscv/docs-resources/main/normative-rules/tags.rb
+  docs_resources_commit: 3972b0fdd4ae6f3a15afd3ae8533bd56909daf91
+  norm_rules_file: norm_rules/cv32e40p/corev_hw_loop.yaml
+  norm_rules_sha256: 8841125b28782004553bbfd2a2d969a07a5fd8f139aaca088e29092460a8d308
+  norm_rules_spec_commit: b353438ff469c030c89f6804f3b24a2852880e8b
+  date: '2026-12-15'
+  skill_version: '0.17'
+  skill_sha256: df9e5e5174c04be2216325507799661320db2bea019c2a80e8388fa0f3e36f60
+  script: tag-compare/scripts/compare_tags.py
+  script_sha256: 912d335b9c679e97f18fac91d6051a509e26cf935063b91f2c965bbc8ee6782b
+  normtags_sha256: e62f4e4cba9bd2964ee6d5821bd9e16091f4374e3444a7595db9998e59c20f43
+
+summary:
+  same: 22
+  split: 0
+  merged: 0
+  partial: 0
+  restatement: 0
+  norm_rule_tag_only: 0
+  excluded: 0
+  norm_rules_without_norm_rule_tags: 13
+  norm_rules_without_norm_rule_tags_excluded: 13
+
+norm_rule_tags:
+
+- norm_rule_tag: hwloop_supported
+  form: inline
+  text: CV32E40P supports hardware loops (HWLoop).
+  location: docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)
+  norm_rule_ids:
+  - CV32E40P-hwloop-specs-01
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the main clause of the first sentence; the purpose clause before it is left out).'
+
+- norm_rule_tag: hwloop_zero_stall_cycles
+  form: inline
+  text: Hardware loops involve zero stall cycles for jumping to the first instruction of a loop.
+  location: docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)
+  norm_rule_ids:
+  - CV32E40P-hwloop-specs-04
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the last sentence of its paragraph).'
+
+- norm_rule_tag: hwloop_start_end_count
+  form: paragraph
+  text: A hardware loop is defined by its start address (pointing to the first instruction in the loop), its end address (pointing to the instruction just after the last one executed by the loop) and a counter that is decremented every time the last instruction of the loop body is executed.
+  location: docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)
+  norm_rule_ids:
+  - CV32E40P-hwloop-specs-05
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: One norm rule, one norm rule tag (paragraph).
+
+- norm_rule_tag: hwloop_two_register_sets
+  form: inline
+  text: CV32E40P contains two hardware loop register sets to support nested hardware loops, each of them can store these three values in separate flip flops which are mapped in the CSR address space.
+  location: docs/source/corev_hw_loop.adoc § hwloop-specs (CORE-V Hardware Loop feature)
+  norm_rule_ids:
+  - CV32E40P-hwloop-specs-06
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the first sentence). The loop-priority sentence after it (CV32E40P-hwloop-specs-07) is excluded as software and not tagged.'
+
+- norm_rule_tag: hwloop_violation_no_exception
+  form: inline
+  text: '`Violation of these constraints will not generate any hardware exception`'
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-01
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the monospaced clause). The rest of the sentence, "and behaviour is undefined" (CV32E40P-hardware-loop-constraints-02), is excluded as unspecified and left outside the norm rule tag.'
+
+- norm_rule_tag: hwloop_constraints
+  form: paragraph
+  text: 'The HWLoop constraints are: * HWLoop starti, endi, setupi and setup instructions addresses must be 32-bit aligned (PC-related instructions). * Start and End addresses of an HWLoop body must be 32-bit aligned. * End Address must be strictly greater than Start Address. * HWLoop #0 (resp. #1) start and end addresses *must not be modified* if HWLoop #0 (resp. #1) count is different than 0. * End address of an HWLoop must point to the instruction just after the last one of the HWLoop body. * HWLoop body must contain at least 3 instructions. * When both loops are nested, at least 1 instruction should be present between last innermost HWLoop (must be #0) instruction and last outermost HWLoop (must be #1) instruction. In other words the End address of the outermost HWLoop must be at least 8 bytes further than the End address of the innermost HWLoop (HWLoop[1].endaddress >= HWLoop[0].endaddress + 8). + In the example below the first "addi %[j], %[j], 2;" instruction is the one added due
+    to this constraint. The code could have been simpler by using only one "addi %[j], %[j], 4;" instruction but to respect this constraint it has been split in two instructions. * HWLoop must always be entered from its start location (no branch/jump to a location inside a HWLoop body). * No HWLoop #0 (resp. #1) CSR should be modified inside the HWLoop #0 (resp. #1) body. * No Compressed instructions (RVC) allowed in the HWLoop body. * No jump or branch instructions allowed in the HWLoop body. * No memory ordering instructions (fence, fence.i) allowed in the HWLoop body. * No privileged instructions (mret, dret, wfi) allowed in the HWLoop body, except for ebreak and ecall.'
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-05
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: One norm rule with 13 parts, one norm rule tag (open block over the lead-in and its list); a software norm rule kept as a constraint on test programs. The list item with a continuation paragraph (part 7 and its example note) is inside the norm rule tag, as tags.rb takes the whole open block. The sentence "Following constraints must be respected ..." is the norm rule's restatement and is not tagged.
+
+- norm_rule_tag: hwloop_setup_instructions
+  form: inline
+  text: In order to use hardware loops, the compiler needs to setup the loops beforehand with cv.start/i, cv.end/i, cv.count/i or cv.setup/i instructions.
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-06
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the first sentence of its paragraph). A software norm rule kept on the 2026-11-17 re-review as a scenario (flags: scenario): set up hardware loops with each of these instructions.'
+
+- norm_rule_tag: hwloop_csrs_read_only
+  form: inline
+  text: For debugging, interrupts and context switches, the hardware loop registers are mapped into the CSR custom read-only address space.
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-08
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the first sentence of its paragraph).'
+
+- norm_rule_tag: hwloop_csr_access
+  form: inline
+  text: To read them csrr instructions should be used and to write them register flavour of hardware loop instructions should be used.
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-09
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the sentence between hwloop_csrs_read_only and hwloop_csr_write_illegal). A software norm rule kept on the 2026-11-17 re-review as a scenario: read the hardware loop CSRs with csrr and write them with the register flavour of the hardware loop instructions.'
+
+- norm_rule_tag: hwloop_csr_write_illegal
+  form: inline
+  text: Using csrw instructions to write hardware loop registers will generate an illegal instruction exception.
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-10
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: One norm rule, one norm rule tag (inline). Kept on review although it follows from hwloop_csrs_read_only and the RISC-V norm rule for read-only CSRs; "csrw" is read as any CSR instruction that writes.
+
+- norm_rule_tag: hwloop_enabled_by_count
+  form: inline
+  text: As HWLoop feature is enabled as soon as lpcountX > 0
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-11
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the first clause of the sentence). The clause after the comma is a software norm rule with its own norm rule tag (hwloop_program_count_last): two norm rule tags in one sentence, with no rewording.'
+
+- norm_rule_tag: hwloop_program_count_last
+  form: inline
+  text: lpstartX and lpendX *must* be programmed *before* lpcountX to avoid unexpected behavior.
+  location: docs/source/corev_hw_loop.adoc § hardware-loop-constraints (Hardware Loop constraints)
+  norm_rule_ids:
+  - CV32E40P-hardware-loop-constraints-12
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the main clause; software norm rule, kept as a constraint on test programs).'
+
+- norm_rule_tag: hwloop_ebreak_ecall_last_instruction
+  form: inline
+  text: an hw loop early-exit could happen if not done.
+  location: docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)
+  norm_rule_ids:
+  - CV32E40P-application-and-ebreak-ecall-exception-handlers-03
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the end of the sentence). Read on review as a hardware norm rule (no loop-back or lpcountX decrement when ebreak or ecall is the last loop instruction); the start of the sentence is excluded as software and left outside the norm rule tag.'
+
+- norm_rule_tag: hwloop_ebreak_ecall_fixup
+  form: paragraph
+  text: 'At the end of the handlers after restoring the context/CSRs, a piece of smart code should be added with following highest to lowest order of priority: . if MEPC = lpend0 - 4 and lpcount0 > 1 then MEPC should be set to lpstart0 and lpcount0 should be decremented by 1, . else if MEPC = lpend0 - 4 and lpcount0 = 1 then MEPC should be incremented by 4 and lpcount0 should be decremented by 1, . else if MEPC = lpend1 - 4 and lpcount1 > 1 then MEPC should be set to lpstart1 and lpcount1 should be decremented by 1, . else if MEPC = lpend1 - 4 and lpcount1 = 1 then MEPC should be incremented by 4 and lpcount1 should be decremented by 1, . else if (lpstart0 \<= MEPC < lpend0 - 4) or (lpstart1 \<= MEPC < lpend1 - 4) then MEPC should be incremented by 4, . else if instruction at MEPC location is either ecall or ebreak then MEPC should be incremented by 4, . else if instruction at MEPC location location is c.ebreak then MEPC should be incremented by 2.'
+  location: docs/source/corev_hw_loop.adoc § application-and-ebreak-ecall-exception-handlers (Application and ebreak/ecall exception handlers)
+  norm_rule_ids:
+  - CV32E40P-application-and-ebreak-ecall-exception-handlers-04
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule with 7 parts, one norm rule tag (open block over the lead-in and its list). A software norm rule kept on the 2026-11-17 re-review as a scenario: ebreak or ecall as the last loop instruction, with a handler that applies the fix-up and resumes the loop; hwloop_ebreak_ecall_last_instruction is the check. The sentence after the list is informative and not tagged.'
+
+- norm_rule_tag: hwloop_irq_last_instruction
+  form: inline
+  text: When an interrupt is happening on the last HWLoop instruction, its execution is cancelled, its address is saved in MEPC and its execution will be resumed when returning from interrupt handler.
+  location: docs/source/corev_hw_loop.adoc § interrupt-handlers (Interrupt handlers)
+  norm_rule_ids:
+  - CV32E40P-interrupt-handlers-01
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the first sentence of its paragraph).'
+
+- norm_rule_tag: hwloop_irq_resume
+  form: inline
+  text: they will be correctly managed by design when executing this last HWLoop instruction after interrupt handler execution.
+  location: docs/source/corev_hw_loop.adoc § interrupt-handlers (Interrupt handlers)
+  norm_rule_ids:
+  - CV32E40P-interrupt-handlers-03
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the clause after the comma). The first half of the sentence (CV32E40P-interrupt-handlers-02) is excluded as software and left outside the norm rule tag.'
+
+- norm_rule_tag: hwloop_illegal_last_instruction
+  form: paragraph
+  text: Depending if an application is going to resume or not after Illegal instruction exception handler, same MEPC/HWLoops CSRs management than ebreak/ecall could be necessary.
+  location: docs/source/corev_hw_loop.adoc § illegal-instruction-exception-handler (Illegal instruction exception handler)
+  norm_rule_ids:
+  - CV32E40P-illegal-instruction-exception-handler-01
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (paragraph). A software norm rule kept on the 2026-11-17 re-review as a scenario: an illegal instruction as the last loop instruction. Whether the early exit applies here too is an open question for the manual''s authors.'
+
+- norm_rule_tag: hwloop_debug_ebreak_last_instruction
+  form: paragraph
+  text: If ebreak is used to enter in Debug Mode (<<ebreak_scenario_2>>) and put at the last instruction location of an HWLoop, same management than above should be done but on DPC rather than on MEPC.
+  location: docs/source/corev_hw_loop.adoc § debugger (Debugger)
+  norm_rule_ids:
+  - CV32E40P-debugger-01
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (paragraph). A software norm rule kept on the 2026-11-17 re-review as a scenario: ebreak into Debug Mode at the last loop instruction, with the fix-up applied to dpc. It overlaps debug.adoc; kept here with a cross-reference, as agreed.'
+
+- norm_rule_tag: hwloop_ebreak_breakpoint
+  form: inline
+  text: When executing the Software Breakpoint/ebreak instruction, control is given back to the debugger which will manage the different cases.
+  location: docs/source/corev_hw_loop.adoc § debugger (Debugger)
+  norm_rule_ids:
+  - CV32E40P-debugger-03
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the second sentence). It overlaps debug.adoc; kept here with a cross-reference, as agreed.'
+
+- norm_rule_tag: hwloop_single_step
+  form: inline
+  text: a Single-Step command is executed on this last instruction (with design updating PC and lpcountX to correct values)
+  location: docs/source/corev_hw_loop.adoc § debugger (Debugger)
+  norm_rule_ids:
+  - CV32E40P-debugger-04
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (inline: the clause about the core inside the single-step sentence); the debugger''s own actions around it are informative.'
+
+- norm_rule_tag: hwloop_debug_ecall_last_instruction
+  form: paragraph
+  text: When ecall instruction is used by a debugger to execute System Calls and is placed at the last instruction location of an HWLoop in instruction memory, debugger ecall handler in debug program should do the same than described above for application case.
+  location: docs/source/corev_hw_loop.adoc § debugger (Debugger)
+  norm_rule_ids:
+  - CV32E40P-debugger-05
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (paragraph). A software norm rule kept on the 2026-11-17 re-review as a scenario: a debugger''s ecall at the last loop instruction, with the fix-up in the debug program''s ecall handler.'
+
+- norm_rule_tag: hwloop_csrs_save_restore
+  form: paragraph
+  text: So HWloop CSRs save/restore should be added together with the general purpose registers to exception handlers or debug program.
+  location: docs/source/corev_hw_loop.adoc § hwloop-csrs-save-and-restore (HWloop CSRs save and restore)
+  norm_rule_ids:
+  - CV32E40P-hwloop-csrs-save-and-restore-02
+  restated_norm_rule_ids: []
+  norm_rule_tag_covered: 1.0
+  relation: same
+  note: 'One norm rule, one norm rule tag (paragraph). A software norm rule kept on the 2026-11-17 re-review as a scenario: a handler or debug program that uses a hardware loop, entered during one. The paragraph before it (CV32E40P-hwloop-csrs-save-and-restore-01) is its motivation and is not tagged.'
+
+norm_rules_without_norm_rule_tags:
+
+- norm_rule_id: CV32E40P-hwloop-specs-02
+  excluded: unverified-config
+  note: '[excluded] unverified-config (its only content is COREV_PULP = 0, out of scope): not tagged.'
+
+- norm_rule_id: CV32E40P-hwloop-specs-03
+  excluded: untestable
+  note: '[excluded] untestable: the purpose of hardware loops; the testable content is hwloop_zero_stall_cycles. Not tagged.'
+
+- norm_rule_id: CV32E40P-hwloop-specs-07
+  excluded: software
+  note: '[excluded] software: the loop priority is not observable in a program that respects the constraints (part 7 of hwloop_constraints makes loop 0 the inner loop). Not tagged.'
+
+- norm_rule_id: CV32E40P-hardware-loop-constraints-02
+  excluded: unspecified
+  note: '[excluded] unspecified: the excluded half of the sentence tagged hwloop_violation_no_exception. Not tagged.'
+
+- norm_rule_id: CV32E40P-hardware-loop-constraints-03
+  excluded: hw-should
+  note: '[excluded] hw-should: a "should" on an implementation that is a reference model or an instruction-set simulator (re-classified from untestable on 2026-11-17). Not tagged.'
+
+- norm_rule_id: CV32E40P-hardware-loop-constraints-04
+  excluded: hw-may
+  note: '[excluded] hw-may: a "could" on an implementation that is a reference model or an instruction-set simulator (re-classified from untestable on 2026-11-17). Not tagged.'
+
+- norm_rule_id: CV32E40P-hardware-loop-constraints-07
+  excluded: software
+  note: '[excluded] software: what the compiler does. Not tagged.'
+
+- norm_rule_id: CV32E40P-hardware-loop-constraints-13
+  excluded: software
+  note: '[excluded] software: advice to use cv.setup*. Not tagged.'
+
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-01
+  excluded: software
+  note: '[excluded] software: handler advice. Not tagged.'
+
+- norm_rule_id: CV32E40P-application-and-ebreak-ecall-exception-handlers-02
+  excluded: software
+  note: '[excluded] software: the excluded half of the sentence tagged hwloop_ebreak_ecall_last_instruction. Not tagged.'
+
+- norm_rule_id: CV32E40P-interrupt-handlers-02
+  excluded: software
+  note: '[excluded] software: the excluded half of the sentence tagged hwloop_irq_resume. Not tagged.'
+
+- norm_rule_id: CV32E40P-debugger-02
+  excluded: software
+  note: '[excluded] software: what a debugger does. Not tagged.'
+
+- norm_rule_id: CV32E40P-hwloop-csrs-save-and-restore-01
+  excluded: software
+  note: '[excluded] software: save and restore advice. Not tagged.'

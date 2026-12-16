@@ -1,0 +1,47 @@
+norm-kit
+Copyright 2026 Eclipse Foundation
+
+This repository and the accompanying materials are made available under
+the terms of the Eclipse Public License 2.0 which accompanies this
+distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+
+AI Disclosure: This repository was largely AI-generated. The AI-generated
+portions are made available under CC0-1.0 and not subject to the
+repository's licence. The human contributor has reviewed and verified
+that the content is correct.
+
+SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+Assisted-by: Anthropic CLAUDE
+
+norm-kit quotes the following works.
+The quoted text remains under the licence of the work it comes from.
+
+------------------------------------------------------------------------------------------------------------------------
+The RISC-V Instruction Set Manual
+https://github.com/riscv/riscv-isa-manual
+
+  "The RISC-V Instruction Set Manual", Editors Andrew Waterman and Krste Asanović, RISC-V International.
+  Licensed under the Creative Commons Attribution 4.0 International License
+  (https://creativecommons.org/licenses/by/4.0/).
+
+  The manual states that it is a derivative of "The RISC-V Instruction Set Manual, Volume I: User-Level ISA Version 2.1"
+  and "Volume II: Privileged Architecture Version 1.9.1", (c) 2010-2017 Andrew Waterman, Yunsup Lee, Rimas Avižienis,
+  David Patterson and Krste Asanović, released under the same licence.
+
+  Quoted in: examples/rv32e/, .claude/skills/ (the skills, the riscv-isa profiles and tag-pr/examples/hypervisor/)
+  and tests/.
+  Changes: sentences and table rows are quoted one by one, with the AsciiDoc markup of the source and, next to it, the
+  text as rendered. Classifications, notes and norm rule tags were added by norm-kit. The edit files record changes
+  proposed to the manual.
+
+------------------------------------------------------------------------------------------------------------------------
+The CV32E40P User Manual
+https://github.com/openhwfoundation/cv32e40p
+
+  Copyright 2024 OpenHW Group and Dolphin Design
+  Licensed under the Solderpad Hardware License v 2.1, or, at your option, the Apache License version 2.0
+  (SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1; https://solderpad.org/licenses/SHL-2.1/).
+
+  Quoted in: examples/cv32e40p-hwloop/, .claude/skills/ (the skills and the cv32e40p profiles) and tests/.
+  Changes: sentences and table rows are quoted one by one, from a conversion of the manual to AsciiDoc.
+  Classifications, notes, norm rule tags and DV items were added by norm-kit.

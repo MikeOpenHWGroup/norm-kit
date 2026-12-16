@@ -1,0 +1,659 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+run:
+  spec_commit: "b353438ff469c030c89f6804f3b24a2852880e8b"
+  spec_tree_clean: true
+  source: "docs/source/sleep.rst"
+  source_format: rst
+  date: "2026-11-10"
+  skill_version: "0.16"
+  skill_sha256: "0a85ca36140574c4bd5d225539bbb931aee2b20aa929334755b69b794cf3c8ad"
+  profile: "cv32e40p"
+  profile_version: "1.0"
+  profile_sha256: "f8835a273a46c206c454b5e3e12f70193ac136fafcb471f4b479f7c4fc521d08"
+  exclusion_review: "2026-11-10"
+norm_rules:
+# ---------------------------------------------------------------------------------------------------- § sleep_unit
+- norm_rule_id: CV32E40P-sleep_unit-01
+  text: "The Sleep Unit contains and controls the instantiated clock gate (see :ref:`clock-gating-cell`) that gates ``clk_i`` and produces a gated clock for use by the other modules inside CV32E40P."
+  text_rendered: "The Sleep Unit contains and controls the instantiated clock gate (see Clock Gating Cell) that gates `clk_i` and produces a gated clock for use by the other modules inside CV32E40P."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+  strength: required
+  keyword: "contains and controls (descriptive present)"
+  derivation: inferred
+  subject: "Sleep Unit (RTL organisation)"
+  excluded: untestable
+  note: "How the RTL is organised. The observable effect of the clock gate is in the startup-behavior and wfi rules."
+- norm_rule_id: CV32E40P-sleep_unit-02
+  text: "The Sleep Unit is the only place in which ``clk_i`` itself is used; all other modules use the gated version of ``clk_i``."
+  text_rendered: "The Sleep Unit is the only place in which `clk_i` itself is used; all other modules use the gated version of `clk_i`."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+  strength: required
+  keyword: "is the only place (descriptive present)"
+  derivation: inferred
+  subject: "clk_i (RTL organisation)"
+  excluded: untestable
+  note: "The profile's own example of an untestable statement of RTL organisation."
+- norm_rule_id: CV32E40P-sleep_unit-03
+  text: "``pulp_clock_en_i`` is not used."
+  text_rendered: "`pulp_clock_en_i` is not used."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row pulp_clock_en_i"
+  strength: required
+  keyword: "is not used"
+  derivation: table
+  subject: "pulp_clock_en_i (input)"
+  condition: "COREV_CLUSTER = 0"
+  note: "The core's behaviour does not depend on pulp_clock_en_i: a test can drive it to either value with no effect."
+  restatements:
+  - text: "the ``pulp_clock_en_i`` signal is not used"
+    text_rendered: "the `pulp_clock_en_i` signal is not used"
+    location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+- norm_rule_id: CV32E40P-sleep_unit-04
+  text: "Tie to 0."
+  text_rendered: "Tie to 0."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row pulp_clock_en_i"
+  strength: required
+  keyword: "Tie to 0 (imperative)"
+  derivation: table
+  subject: "pulp_clock_en_i (input)"
+  applies_to: integrator
+  condition: "COREV_CLUSTER = 0"
+  note: "Conflicts in strength with its restatement (\"should be tied to 0\"); see CV32E40P-sleep-A01. Review 2026-11-10: the table wins (required)."
+  restatements:
+  - text: "should be tied to 0"
+    text_rendered: "should be tied to 0"
+    location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+- norm_rule_id: CV32E40P-sleep_unit-05
+  text: "``pulp_clock_en_i`` can be used to gate ``clk_i`` internal to the core when ``core_sleep_o`` = 1."
+  text_rendered: "`pulp_clock_en_i` can be used to gate `clk_i` internal to the core when `core_sleep_o` = 1."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row pulp_clock_en_i"
+  strength: permitted
+  keyword: "can be used"
+  derivation: table
+  subject: "pulp_clock_en_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+  restatements:
+  - text: "``pulp_clock_en_i`` (only when ``COREV_CLUSTER`` = 1)"
+    text_rendered: "`pulp_clock_en_i` (only when `COREV_CLUSTER` = 1)"
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+  - text: "If ``core_sleep_o`` = 1, then the ``pulp_clock_en_i`` directly controls the internally instantiated clock gate and therefore ``pulp_clock_en_i`` can be set to 0 to internally gate off ``clk_i``."
+    text_rendered: "If `core_sleep_o` = 1, then the `pulp_clock_en_i` directly controls the internally instantiated clock gate and therefore `pulp_clock_en_i` can be set to 0 to internally gate off `clk_i`."
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+- norm_rule_id: CV32E40P-sleep_unit-06
+  text: "Core is sleeping because of a **wfi** instruction."
+  text_rendered: "Core is sleeping because of a wfi instruction."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+  strength: required
+  keyword: "is sleeping because of (descriptive present)"
+  derivation: table
+  subject: "core_sleep_o (output)"
+  condition: "COREV_CLUSTER = 0"
+  interpretation: "core_sleep_o = 1 only while the core is in the sleep mode entered by a wfi, and is 0 at all other times."
+- norm_rule_id: CV32E40P-sleep_unit-07
+  text: "Core is sleeping because of a **cv.elw** instruction."
+  text_rendered: "Core is sleeping because of a cv.elw instruction."
+  location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+  strength: required
+  keyword: "is sleeping because of (descriptive present)"
+  derivation: table
+  subject: "core_sleep_o (output)"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+# ---------------------------------------------------------------------------------------------- § startup-behavior
+- norm_rule_id: CV32E40P-startup-behavior-01
+  text: "``clk_i`` is internally gated off (while signaling ``core_sleep_o`` = 0) during CV32E40P startup:"
+  text_rendered: "`clk_i` is internally gated off (while signaling `core_sleep_o` = 0) during CV32E40P startup:"
+  location: "docs/source/sleep.rst § startup-behavior (Startup behavior)"
+  strength: required
+  keyword: "while signaling (descriptive present)"
+  derivation: inferred
+  subject: "core_sleep_o (output) during startup"
+  note: "This rule is the core_sleep_o = 0 part; the gating during startup is in the two rules that follow (its list items)."
+- norm_rule_id: CV32E40P-startup-behavior-02
+  text: "``clk_i`` is internally gated off during ``rst_ni`` assertion"
+  text_rendered: "`clk_i` is internally gated off during `rst_ni` assertion"
+  location: "docs/source/sleep.rst § startup-behavior (Startup behavior)"
+  strength: required
+  keyword: "is internally gated off (descriptive present)"
+  derivation: inferred
+  subject: "clk_i internal gating"
+  condition: "rst_ni asserted"
+  restatements:
+  - text: "``rst_ni``"
+    text_rendered: "`rst_ni`"
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+- norm_rule_id: CV32E40P-startup-behavior-03
+  text: "``clk_i`` is internally gated off from ``rst_ni`` deassertion until ``fetch_enable_i`` = 1"
+  text_rendered: "`clk_i` is internally gated off from `rst_ni` deassertion until `fetch_enable_i` = 1"
+  location: "docs/source/sleep.rst § startup-behavior (Startup behavior)"
+  strength: required
+  keyword: "is internally gated off (descriptive present)"
+  derivation: inferred
+  subject: "clk_i internal gating"
+  condition: "from rst_ni deassertion until fetch_enable_i = 1"
+  note: "Observable: the core makes no instruction requests before fetch_enable_i = 1."
+  restatements:
+  - text: "``fetch_enable_i``"
+    text_rendered: "`fetch_enable_i`"
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+- norm_rule_id: CV32E40P-startup-behavior-04
+  text: "After initial assertion of ``fetch_enable_i``, the ``fetch_enable_i`` signal is ignored until after a next reset assertion."
+  text_rendered: "After initial assertion of `fetch_enable_i`, the `fetch_enable_i` signal is ignored until after a next reset assertion."
+  location: "docs/source/sleep.rst § startup-behavior (Startup behavior)"
+  strength: required
+  keyword: "is ignored (descriptive present)"
+  derivation: inferred
+  subject: "fetch_enable_i (input)"
+# --------------------------------------------------------------------------------------------------------- § wfi
+- norm_rule_id: CV32E40P-wfi-01
+  text: "The **wfi** instruction can under certain conditions be used to enter sleep mode awaiting a locally enabled interrupt to become pending."
+  text_rendered: "The wfi instruction can under certain conditions be used to enter sleep mode awaiting a locally enabled interrupt to become pending."
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "can ... be used to enter sleep mode"
+  derivation: inferred
+  subject: "wfi"
+  flags: [uncertain]
+  interpretation: "A wfi enters sleep mode whenever none of the conditions listed below for executing it as a nop applies and no wake-up condition coincides with it (CV32E40P-wfi-18)."
+  note: "The RISC-V ISA lets WFI stall the hart or act as a NOP (PRIV machine.adoc § wfi); this is CV32E40P's choice, so it is kept. Review 2026-11-10: kept as a rule."
+- norm_rule_id: CV32E40P-wfi-02
+  text: "The operation of **wfi** is unaffected by the global interrupt bits in **mstatus**."
+  text_rendered: "The operation of wfi is unaffected by the global interrupt bits in mstatus."
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "is unaffected (descriptive present)"
+  derivation: inferred
+  subject: "wfi"
+  excluded: restated
+  note: "Restates riscv-isa-manual src/priv/machine.adoc § wfi (Wait for Interrupt): \"The operation of WFI must be unaffected by the global interrupt bits in mstatus (MIE and SIE)...\" (tag wfi_unaffected_conditions)."
+- norm_rule_id: CV32E40P-wfi-03
+  text: "``debug_req_i`` = 1 or a debug request is pending"
+  text_rendered: "`debug_req_i` = 1 or a debug request is pending"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "will not enter sleep mode but will be executed as a regular nop"
+  derivation: inferred
+  subject: "wfi: executed as a regular nop, without entering sleep mode"
+  condition: "debug_req_i = 1 or a debug request is pending"
+  note: "Item of the list introduced by \"A wfi will not enter sleep mode but will be executed as a regular nop, if any of the following conditions apply:\""
+- norm_rule_id: CV32E40P-wfi-04
+  text: "The core is in debug mode"
+  text_rendered: "The core is in debug mode"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "will not enter sleep mode but will be executed as a regular nop"
+  derivation: inferred
+  subject: "wfi: executed as a regular nop, without entering sleep mode"
+  condition: "the core is in debug mode"
+  note: "Item of the list introduced by \"A wfi will not enter sleep mode but will be executed as a regular nop, if any of the following conditions apply:\""
+- norm_rule_id: CV32E40P-wfi-05
+  text: "The core is performing single stepping (debug)"
+  text_rendered: "The core is performing single stepping (debug)"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "will not enter sleep mode but will be executed as a regular nop"
+  derivation: inferred
+  subject: "wfi: executed as a regular nop, without entering sleep mode"
+  condition: "the core is single stepping"
+  note: "Item of the list introduced by \"A wfi will not enter sleep mode but will be executed as a regular nop, if any of the following conditions apply:\""
+- norm_rule_id: CV32E40P-wfi-06
+  text: "The core has a trigger match (debug)"
+  text_rendered: "The core has a trigger match (debug)"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "will not enter sleep mode but will be executed as a regular nop"
+  derivation: inferred
+  subject: "wfi: executed as a regular nop, without entering sleep mode"
+  condition: "the core has a trigger match"
+  note: "Item of the list introduced by \"A wfi will not enter sleep mode but will be executed as a regular nop, if any of the following conditions apply:\""
+- norm_rule_id: CV32E40P-wfi-07
+  text: "``COREV_CLUSTER`` = 1"
+  text_rendered: "`COREV_CLUSTER` = 1"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "will not enter sleep mode but will be executed as a regular nop"
+  derivation: inferred
+  subject: "wfi: executed as a regular nop, without entering sleep mode"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+  note: "Item of the list introduced by \"A wfi will not enter sleep mode but will be executed as a regular nop, if any of the following conditions apply:\""
+- norm_rule_id: CV32E40P-wfi-08
+  text: "If a **wfi** causes sleep mode entry, then ``core_sleep_o`` is set to 1"
+  text_rendered: "If a wfi causes sleep mode entry, then `core_sleep_o` is set to 1"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "is set to 1 (descriptive present)"
+  derivation: inferred
+  subject: "core_sleep_o (output)"
+  condition: "a wfi causes sleep mode entry"
+  restatements:
+  - text: "**wfi** instruction (only when ``COREV_CLUSTER`` = 0)"
+    text_rendered: "wfi instruction (only when `COREV_CLUSTER` = 0)"
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+- norm_rule_id: CV32E40P-wfi-09
+  text: "``clk_i`` is gated off internally"
+  text_rendered: "`clk_i` is gated off internally"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "is gated off (descriptive present)"
+  derivation: inferred
+  subject: "clk_i internal gating"
+  condition: "a wfi causes sleep mode entry"
+  interpretation: "Internal gating is observed by its effect: while core_sleep_o = 1 the core fetches, retires and requests nothing, and its outputs hold their values."
+  restatements:
+  - text: "If ``core_sleep_o`` = 1 then ``clk_i`` is gated off internally"
+    text_rendered: "If `core_sleep_o` = 1 then `clk_i` is gated off internally"
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+- norm_rule_id: CV32E40P-wfi-10
+  text: "``clk_i`` is allowed to be gated off externally as well in this scenario."
+  text_rendered: "`clk_i` is allowed to be gated off externally as well in this scenario."
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: permitted
+  keyword: "is allowed to"
+  derivation: explicit
+  subject: "clk_i (input)"
+  applies_to: integrator
+  flags: [uncertain]
+  condition: "core_sleep_o = 1 after a wfi"
+  interpretation: "The system may stop clk_i while core_sleep_o = 1, so the core must resume correctly after clk_i is stopped and restarted in sleep mode; kept as a rule, not hw-may."
+  note: "Review 2026-11-10: kept as an integrator rule."
+  restatements:
+  - text: "it is allowing to gate off ``clk_i`` externally as well (e.g. FPU)."
+    text_rendered: "it is allowing to gate off `clk_i` externally as well (e.g. FPU)."
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+- norm_rule_id: CV32E40P-wfi-11
+  text: "A locally enabled interrupt is pending"
+  text_rendered: "A locally enabled interrupt is pending"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "A wake-up can be triggered by"
+  derivation: inferred
+  subject: "wake-up from sleep mode"
+  condition: "a locally enabled interrupt is pending"
+  interpretation: "The core wakes up whenever this condition holds (see CV32E40P-sleep-A03)."
+  note: "Item of the list introduced by \"A wake-up can be triggered by any of the following:\". The RISC-V ISA requires WFI to resume on a locally enabled pending interrupt (PRIV machine.adoc § wfi, tag wfi_unaffected_conditions); kept because the wake-up also ends CV32E40P's sleep mode (CV32E40P-wfi-14 to -17)."
+- norm_rule_id: CV32E40P-wfi-12
+  text: "A debug request is pending"
+  text_rendered: "A debug request is pending"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "A wake-up can be triggered by"
+  derivation: inferred
+  subject: "wake-up from sleep mode"
+  condition: "a debug request is pending"
+  interpretation: "The core wakes up whenever this condition holds (see CV32E40P-sleep-A03)."
+  note: "Item of the list introduced by \"A wake-up can be triggered by any of the following:\""
+- norm_rule_id: CV32E40P-wfi-13
+  text: "Core is in debug mode"
+  text_rendered: "Core is in debug mode"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "A wake-up can be triggered by"
+  derivation: inferred
+  subject: "wake-up from sleep mode"
+  condition: "the core is in debug mode"
+  interpretation: "The core wakes up whenever this condition holds (see CV32E40P-sleep-A03)."
+  note: "Item of the list introduced by \"A wake-up can be triggered by any of the following:\""
+- norm_rule_id: CV32E40P-wfi-14
+  text: "Upon wake-up ``core_sleep_o`` is set to 0"
+  text_rendered: "Upon wake-up `core_sleep_o` is set to 0"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "is set to 0 (descriptive present)"
+  derivation: inferred
+  subject: "core_sleep_o (output)"
+  condition: "wake-up from sleep mode"
+- norm_rule_id: CV32E40P-wfi-15
+  text: "``clk_i`` will no longer be gated internally"
+  text_rendered: "`clk_i` will no longer be gated internally"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "will"
+  derivation: inferred
+  subject: "clk_i internal gating"
+  condition: "wake-up from sleep mode"
+- norm_rule_id: CV32E40P-wfi-16
+  text: "must not be gated off externally"
+  text_rendered: "must not be gated off externally"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: prohibited
+  keyword: "must not"
+  derivation: explicit
+  subject: "clk_i (input)"
+  applies_to: integrator
+  condition: "wake-up from sleep mode"
+  note: "From \"Upon wake-up core_sleep_o is set to 0, clk_i will no longer be gated internally, must not be gated off externally, and instruction execution resumes.\" See CV32E40P-sleep-A07 on how the system knows to restart clk_i."
+- norm_rule_id: CV32E40P-wfi-17
+  text: "instruction execution resumes"
+  text_rendered: "instruction execution resumes"
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "resumes (descriptive present)"
+  derivation: inferred
+  subject: "instruction execution"
+  condition: "wake-up from sleep mode"
+- norm_rule_id: CV32E40P-wfi-18
+  text: "If one of the above wake-up conditions coincides with the **wfi** instruction, then sleep mode is not entered and ``core_sleep_o`` will not become 1."
+  text_rendered: "If one of the above wake-up conditions coincides with the wfi instruction, then sleep mode is not entered and `core_sleep_o` will not become 1."
+  location: "docs/source/sleep.rst § wfi (WFI)"
+  strength: required
+  keyword: "is not entered, will not become 1"
+  derivation: inferred
+  subject: "wfi; core_sleep_o (output)"
+  condition: "a wake-up condition coincides with the wfi"
+  interpretation: "\"Coincides\" means the wake-up condition holds at any point from the wfi's issue to the cycle sleep mode would be entered."
+# ------------------------------------------------------------------------------------------------- § pulp_cluster
+- norm_rule_id: CV32E40P-pulp_cluster-01
+  text: "This extension is enabled by setting the ``COREV_CLUSTER`` parameter to 1."
+  text_rendered: "This extension is enabled by setting the `COREV_CLUSTER` parameter to 1."
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "is enabled by (descriptive present)"
+  derivation: inferred
+  subject: "PULP Cluster extension"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-02
+  text: "The mechanism via which CV32E40P cores in a PULP Cluster synchronize with each other is implemented via the custom **cv.elw** instruction that performs a read transaction on an external Event Unit (which for example implements barriers and semaphores)."
+  text_rendered: "The mechanism via which CV32E40P cores in a PULP Cluster synchronize with each other is implemented via the custom cv.elw instruction that performs a read transaction on an external Event Unit (which for example implements barriers and semaphores)."
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "performs (descriptive present)"
+  derivation: inferred
+  subject: "cv.elw"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-03
+  text: "This read transaction to the Event Unit together with the ``core_sleep_o`` signal inform the Event Unit that the CV32E40P is not busy and ready to go to sleep."
+  text_rendered: "This read transaction to the Event Unit together with the `core_sleep_o` signal inform the Event Unit that the CV32E40P is not busy and ready to go to sleep."
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "inform (descriptive present)"
+  derivation: inferred
+  subject: "cv.elw; core_sleep_o (output)"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-04
+  text: "Once the CV32E40P core is ready to start again (e.g. when the last core meets the barrier), ``pulp_clock_en_i`` is set to 1 thereby enabling the CV32E40P to run again."
+  text_rendered: "Once the CV32E40P core is ready to start again (e.g. when the last core meets the barrier), `pulp_clock_en_i` is set to 1 thereby enabling the CV32E40P to run again."
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "is set to 1 (descriptive present)"
+  derivation: inferred
+  subject: "pulp_clock_en_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-05
+  text: "The **cv.elw** did not yet complete (which can be achieved by witholding ``data_gnt_i`` and/or ``data_rvalid_i``)"
+  text_rendered: "The cv.elw did not yet complete (which can be achieved by witholding `data_gnt_i` and/or `data_rvalid_i`)"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "causes core_sleep_o = 1 only if all of the following conditions are met"
+  derivation: inferred
+  subject: "cv.elw: core_sleep_o = 1 only if"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+  note: "Item of the list introduced by \"Execution of a cv.elw instructions causes core_sleep_o = 1 only if all of the following conditions are met:\""
+  restatements:
+  - text: "**cv.elw** instruction (only when ``COREV_CLUSTER`` = 1)"
+    text_rendered: "cv.elw instruction (only when `COREV_CLUSTER` = 1)"
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit)"
+- norm_rule_id: CV32E40P-pulp_cluster-06
+  text: "No debug request is pending"
+  text_rendered: "No debug request is pending"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "causes core_sleep_o = 1 only if all of the following conditions are met"
+  derivation: inferred
+  subject: "cv.elw: core_sleep_o = 1 only if"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-07
+  text: "The core is not in debug mode"
+  text_rendered: "The core is not in debug mode"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "causes core_sleep_o = 1 only if all of the following conditions are met"
+  derivation: inferred
+  subject: "cv.elw: core_sleep_o = 1 only if"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-08
+  text: "The core is not single stepping (debug)"
+  text_rendered: "The core is not single stepping (debug)"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "causes core_sleep_o = 1 only if all of the following conditions are met"
+  derivation: inferred
+  subject: "cv.elw: core_sleep_o = 1 only if"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-09
+  text: "The core does not have a trigger match (debug)"
+  text_rendered: "The core does not have a trigger match (debug)"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "causes core_sleep_o = 1 only if all of the following conditions are met"
+  derivation: inferred
+  subject: "cv.elw: core_sleep_o = 1 only if"
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-10
+  text: "If ``core_sleep_o`` = 0, then ``pulp_clock_en_i`` must be 1"
+  text_rendered: "If `core_sleep_o` = 0, then `pulp_clock_en_i` must be 1"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "pulp_clock_en_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+  restatements:
+  - text: "If ``core_sleep_o`` = 0, then it is not allowed to set ``pulp_clock_en_i`` to 0."
+    text_rendered: "If `core_sleep_o` = 0, then it is not allowed to set `pulp_clock_en_i` to 0."
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+  - text: "Only in that case the Event Unit is allowed to set ``pulp_clock_en_i`` to 0, thereby gating off ``clk_i`` internal to the core."
+    text_rendered: "Only in that case the Event Unit is allowed to set `pulp_clock_en_i` to 0, thereby gating off `clk_i` internal to the core."
+    location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+- norm_rule_id: CV32E40P-pulp_cluster-11
+  text: "If ``pulp_clock_en_i`` = 0, then ``irq_i[*]`` must be 0"
+  text_rendered: "If `pulp_clock_en_i` = 0, then `irq_i[*]` must be 0"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "irq_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-12
+  text: "If ``pulp_clock_en_i`` = 0, then ``debug_req_i`` must be 0"
+  text_rendered: "If `pulp_clock_en_i` = 0, then `debug_req_i` must be 0"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "debug_req_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-13
+  text: "If ``pulp_clock_en_i`` = 0, then ``instr_rvalid_i`` must be 0"
+  text_rendered: "If `pulp_clock_en_i` = 0, then `instr_rvalid_i` must be 0"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "instr_rvalid_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-14
+  text: "If ``pulp_clock_en_i`` = 0, then ``instr_gnt_i`` must be 0"
+  text_rendered: "If `pulp_clock_en_i` = 0, then `instr_gnt_i` must be 0"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "instr_gnt_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-15
+  text: "If ``pulp_clock_en_i`` = 0, then ``data_rvalid_i`` must be 0"
+  text_rendered: "If `pulp_clock_en_i` = 0, then `data_rvalid_i` must be 0"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "data_rvalid_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+- norm_rule_id: CV32E40P-pulp_cluster-16
+  text: "If ``pulp_clock_en_i`` = 0, then ``data_gnt_i`` must be 0"
+  text_rendered: "If `pulp_clock_en_i` = 0, then `data_gnt_i` must be 0"
+  location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  strength: required
+  keyword: "must"
+  derivation: explicit
+  subject: "data_gnt_i (input)"
+  applies_to: integrator
+  configs: []
+  excluded: unverified-config
+  condition: "COREV_CLUSTER = 1"
+assumptions:
+- assumption_id: CV32E40P-sleep-A01
+  norm_rule_id: CV32E40P-sleep_unit-04
+  conflict: true
+  clause:
+    text: "If the PULP Cluster extension is not used (``COREV_CLUSTER`` = 0), the ``pulp_clock_en_i`` signal is not used and should be tied to 0."
+    text_rendered: "If the PULP Cluster extension is not used (`COREV_CLUSTER` = 0), the `pulp_clock_en_i` signal is not used and should be tied to 0."
+    location: "docs/source/sleep.rst § pulp_cluster (PULP Cluster Extension)"
+  ambiguity: "The interface table says \"Tie to 0.\" (an instruction); the prose says it \"should be tied to 0\" (a recommendation). Since the core does not use the input, its value should not matter."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes the table's imperative: tying pulp_clock_en_i to 0 is required of the integrator when COREV_CLUSTER = 0."
+  question: "When COREV_CLUSTER = 0, must pulp_clock_en_i be tied to 0, or is that only recommended? Does the core's behaviour depend on its value in any way?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User: the table wins; tying pulp_clock_en_i to 0 is required when COREV_CLUSTER = 0."
+
+- assumption_id: CV32E40P-sleep-A02
+  norm_rule_id: CV32E40P-wfi-01
+  conflict: false
+  clause:
+    text: "The **wfi** instruction can under certain conditions be used to enter sleep mode awaiting a locally enabled interrupt to become pending."
+    text_rendered: "The wfi instruction can under certain conditions be used to enter sleep mode awaiting a locally enabled interrupt to become pending."
+    location: "docs/source/sleep.rst § wfi (WFI)"
+  ambiguity: "\"can under certain conditions\" does not say that a wfi always enters sleep mode when the conditions are met, nor which conditions are meant."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes a wfi enters sleep mode whenever none of the listed nop conditions applies and no wake-up condition coincides with it."
+  question: "Does a wfi always enter sleep mode when none of the listed conditions applies and no wake-up condition is present? Are there other conditions?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User agreed: wfi-01 kept as a rule."
+
+- assumption_id: CV32E40P-sleep-A03
+  norm_rule_id: CV32E40P-wfi-11
+  conflict: false
+  clause:
+    text: "A wake-up can be triggered by any of the following:"
+    text_rendered: "A wake-up can be triggered by any of the following:"
+    location: "docs/source/sleep.rst § wfi (WFI)"
+  ambiguity: "\"can be triggered\" could mean the core may wake up on these conditions, or that it always does (and on nothing else)."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes the core always wakes up when any listed condition holds (CV32E40P-wfi-11, -12, -13), and does not say whether other events also wake it."
+  question: "Does the core always wake up, within a bounded number of cycles, when one of these conditions holds? Can anything else wake it up?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User accepted: the core always wakes up when a listed condition holds."
+- assumption_id: CV32E40P-sleep-A04
+  norm_rule_id: CV32E40P-wfi-18
+  conflict: false
+  clause:
+    text: "If one of the above wake-up conditions coincides with the **wfi** instruction, then sleep mode is not entered and ``core_sleep_o`` will not become 1."
+    text_rendered: "If one of the above wake-up conditions coincides with the wfi instruction, then sleep mode is not entered and `core_sleep_o` will not become 1."
+    location: "docs/source/sleep.rst § wfi (WFI)"
+  ambiguity: "\"Coincides\" does not say in which cycle or pipeline stage the condition must hold."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes the condition holds at any point from the wfi's issue to the cycle in which sleep mode would be entered."
+  question: "In which cycle (or pipeline stage of the wfi) must a wake-up condition hold for sleep mode not to be entered?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User accepted the assumed reading of \"coincides\"."
+- assumption_id: CV32E40P-sleep-A05
+  norm_rule_id: CV32E40P-wfi-09
+  conflict: false
+  clause:
+    text: "``clk_i`` is gated off internally"
+    text_rendered: "`clk_i` is gated off internally"
+    location: "docs/source/sleep.rst § wfi (WFI)"
+  ambiguity: "The internal clock is not visible at the ports; the manual does not say what a testbench sees while it is gated."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes internal gating is observed by its effect: while core_sleep_o = 1 the core fetches, retires and requests nothing, and its outputs hold their values."
+  question: "Which outputs are guaranteed to hold their values while clk_i is gated internally (e.g. instr_req_o, data_req_o)?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User: keep the internal clock-gating rules, observed by their effect at the ports."
+
+- assumption_id: CV32E40P-sleep-A06
+  norm_rule_id: CV32E40P-sleep_unit-06
+  conflict: false
+  clause:
+    text: "Core is sleeping because of a **wfi** instruction."
+    text_rendered: "Core is sleeping because of a wfi instruction."
+    location: "docs/source/sleep.rst § sleep_unit (Sleep Unit), table Sleep Unit interface signals, row core_sleep_o"
+  ambiguity: "The table gives the meaning of core_sleep_o = 1 but not whether it is 1 at no other time."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes core_sleep_o = 1 only while the core is in the sleep mode entered by a wfi, and is 0 at all other times."
+  question: "Is core_sleep_o guaranteed to be 0 whenever the core is not in wfi sleep mode, including in debug mode and during startup?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User accepted: core_sleep_o = 1 only in wfi sleep mode."
+- assumption_id: CV32E40P-sleep-A07
+  norm_rule_id: CV32E40P-wfi-10
+  conflict: false
+  clause:
+    text: "``clk_i`` is allowed to be gated off externally as well in this scenario."
+    text_rendered: "`clk_i` is allowed to be gated off externally as well in this scenario."
+    location: "docs/source/sleep.rst § wfi (WFI)"
+  ambiguity: "If clk_i is gated externally, the core cannot see a wake-up condition, yet clk_i \"must not be gated off externally\" upon wake-up (CV32E40P-wfi-16). The manual does not say when the system must restart clk_i."
+  assumed_reading: "Because the clause is ambiguous, this extraction assumes the core must resume correctly after clk_i is stopped and restarted while core_sleep_o = 1, and that the system restarts clk_i when a wake-up condition (an enabled irq_i or debug_req_i) arises."
+  question: "When clk_i is gated externally during sleep, what must the system do to restart it (e.g. on any irq_i or debug_req_i), and how many cycles of clk_i does the core need before core_sleep_o falls?"
+  review:
+    status: accepted
+    date: "2026-11-10"
+    note: "User agreed: wfi-10 kept as an integrator rule."

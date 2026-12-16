@@ -1,0 +1,28 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+pr: 3495
+branch: hyp-htval-paragraphs
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+commit: 707890dfe4be2585da99ea5212e28256ce9c8959
+description: prs/hypervisor/03-htval.md
+files:
+  src/priv/hypervisor.adoc:
+  - tag: htval_trapval_vstrans
+    before: A guest-page
+  - tag: htval_trapval_other
+    before: |-
+      Otherwise, for misaligned loads and stores that cause guest-page faults,
+      a nonzero guest physical address in `htval

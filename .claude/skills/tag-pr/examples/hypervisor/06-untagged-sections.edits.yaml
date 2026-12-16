@@ -1,0 +1,45 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+branch: hyp-priv-modes-pm-two-stage
+base: 5b6e31574bc9f0a223681f271e27a3120eb382e9
+description: prs/hypervisor/06-untagged-sections.md
+files:
+  src/priv/hypervisor.adoc:
+  - tag: H_virt_mode_v1
+    start: When V=1, the hart
+    end: running in VS-mode.
+  - tag: H_virt_mode_v0
+    start: When V=0, the hart
+    end: running in HS-mode.
+  - tag: H_virt_mode_twostage
+    start: The virtualization
+    end: inactive (V=0).
+  - tag: H_nominal_priv
+    before: For privilege
+  - tag: H_priv_order
+    start: HS-mode is more
+    end: than VU-mode.
+  - tag: H_vs_intr_disabled_u
+    start: VS-mode interrupts
+    end: |-
+      executing in
+      U-mode.
+  - tag: H_pm_gpa_bits_vsatp_bare
+    start: Guest physical
+    end: '*not* apply.'
+  - tag: H_pm_gpa_bits_hupmm
+    start: Those qty:2[bits
+    end: though in VU-mode.

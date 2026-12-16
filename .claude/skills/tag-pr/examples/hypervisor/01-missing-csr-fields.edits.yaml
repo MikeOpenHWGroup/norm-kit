@@ -1,0 +1,41 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+pr: 3479
+branch: hyp-missing-csr-fields
+base: 8fb3965fe4b501a6bfa00c34affffcdbdb2c552c
+commit: 9091d302fa05f6209d00738e834f2012440e097a
+description: prs/hypervisor/01-missing-csr-fields.md
+files:
+  src/priv/hypervisor.adoc:
+  - tag: hstatus_hupmm_u_mode
+    start: When Ssnpm extension
+    end: though in VU-mode.
+  - tag: hstatus_hupmm_vu_mode
+    start: In HS- and M
+    end: though in VU-mode.
+  - tag: hstatus_hupmm_vs_mode
+    start: Setting `henvcfg
+    end: though in VS-mode.
+  - tag: hstatus_hupmm_not_ssnpm_access
+    start: |-
+      When the Ssnpm
+      extension
+    end: read-only zero.
+  - tag: hstatus_hupmm_rv32_access
+    start: |-
+      The `HUPMM`
+      field
+    end: zero for RV32.

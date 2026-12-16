@@ -1,0 +1,52 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+pr: 3498
+branch: hyp-mtinst-htinst
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+commit: 9470a18229f0c61fcb89c8d53489cffdc4f2ee4c
+description: prs/hypervisor/05-mtinst-htinst.md
+files:
+  src/priv/hypervisor.adoc:
+  - replace: |
+      the trapping instruction is compressed and `11` if not.
+      [NOTE]
+    with: |
+      the trapping instruction is compressed and `11` if not.
+
+      [NOTE]
+  - tag: H_trap_xtinst_std_trans_mem
+    start: As enumerated
+    end: instructions).
+  - tag: H_trap_xtinst_no_trans_zero
+    start: If a synchronous
+    end: pseudoinstruction value).
+  - tag: H_trans_load
+    before: For a standard load
+  - tag: H_trans_store
+    before: For a standard store
+  - tag: H_trans_atomic
+    before: For a standard atomic
+  - tag: H_trans_vmaccess
+    before: For a standard virtual
+  - tag: H_trans_ldst_imm_zero
+    start: Note also that
+    end: fields with zero.
+  - tag: H_trans_compressed_lead_in
+    before: For a standard compressed
+  - tag: H_trans_compressed_list
+    before: . Expand the
+  - tag: H_trans_bits_1_0
+    before: Bits 1:0 of a

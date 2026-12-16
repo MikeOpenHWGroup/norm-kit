@@ -1,0 +1,39 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+pr: 3514
+branch: hyp-cbo-inval-list-tags
+base: 418bdc4990ae2d60a86f1e11e8d7795aa279da61
+commit: 76162567120080d3aedc8aed20d5de6382082a25
+description: prs/hypervisor/cbo-inval-list-tags.md
+files:
+  src/priv/hypervisor.adoc:
+  - untag: cbo-inval_h_mode_flush_enc
+  - untag: cbo-inval_h_mode_inval_enc
+  - tag: cbo-inval_h_mode_flush_enc
+    start: '`0b01` -- The'
+    end: invalidate operation.
+  - tag: cbo-inval_h_mode_inval_enc
+    start: '`0b11` -- The'
+    end: flush operation.
+  src/priv/supervisor.adoc:
+  - untag: cbo-inval_s_mode_flush_enc
+  - untag: cbo-inval_s_mode_inval_enc
+  - tag: cbo-inval_s_mode_flush_enc
+    start: '`0b01` -- The'
+    end: flush operation.
+  - tag: cbo-inval_s_mode_inval_enc
+    start: '`0b11` -- The'
+    end: invalidate operation.

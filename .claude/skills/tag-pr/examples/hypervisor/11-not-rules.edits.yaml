@@ -1,0 +1,76 @@
+# Copyright 2026 Eclipse Foundation
+#
+# This repository and the accompanying materials are made available under
+# the terms of the Eclipse Public License 2.0 which accompanies this
+# distribution, and is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# AI Disclosure: This repository was largely AI-generated. The AI-generated
+# portions are made available under CC0-1.0 and not subject to the
+# repository's licence. The human contributor has reviewed and verified
+# that the content is correct.
+#
+# SPDX-License-Identifier: EPL-2.0 AND CC0-1.0
+# Assisted-by: Anthropic CLAUDE
+format: 1
+repo: riscv/riscv-isa-manual
+branch: hyp-not-rules
+base: 5b6e31574bc9f0a223681f271e27a3120eb382e9
+description: prs/hypervisor/11-not-rules.md
+files:
+  src/priv/hypervisor.adoc:
+  - untag: geilen
+  - untag: henvcfg_cbie
+  - untag: htval_trapval
+  - untag: hgatp_mode_bare
+  - untag: hfence-vvma_limits
+  - untag: hfence-vvma_asid
+  - untag: hfence-gvma_vmid
+  - untag: mtval2_trapval
+  - untag: hgatp_mode_x4
+  - untag: H_guest_page_fault
+  - untag: H_trap_xtinst_val
+  - tag: geilen
+    start: This number is
+    end: |-
+      and
+      `hgeie`.
+  - tag: henvcfg_cbie
+    start: The Zicbom extension adds the `CBIE
+    end: modes VS and VU.
+  - tag: henvcfg_cbie_rdonly0
+    start: When the Zicbom extension is not
+    end: read-only zero.
+  - tag: htval_trapval
+    start: When a guest-page-fault trap is taken into HS
+    end: is set to zero
+  - tag: hgatp_mode_bare
+    start: <<norm:hgatp_mode_enc
+    end: described in <<pmp>>.
+  - tag: hfence-vvma_limits
+    start: If operand __rs1__
+    end: identifier (ASID).
+  - tag: hfence-vvma_asid
+    start: |-
+      Furthermore, if
+      ASIDLEN
+    end: held in _rs2_.
+  - tag: hfence-gvma_vmid
+    start: |-
+      Furthermore, if
+      VMIDLEN
+    end: held in _rs2_.
+  - tag: mtval2_trapval
+    start: When a guest-page-fault trap is taken into M
+    end: is set to zero
+  - tag: hgatp_mode_x4
+    start: When csr:hgatp
+    end: usual qty:4[KiB].
+  - tag: hgatp_mode_x4_ptes
+    start: Except as noted
+    end: and <<sv57>>.
+  - tag: H_guest_page_fault
+    start: Guest-page-fault
+    end: qty:2[bits].
+  - tag: H_trap_xtinst_val
+    start: <<norm:H_trap_xtinst_val_tbl
+    end: non-standard.

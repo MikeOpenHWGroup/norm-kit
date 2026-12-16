@@ -86,7 +86,7 @@ def text_of(fragment):
     p = _Text()
     p.feed(fragment)
     p.close()
-    return " ".join("".join(p.out).split())
+    return " ".join("".join(p.out).replace("\u200d", "").split())       # a zero-width joiner cannot be seen
 
 
 def read(spec_root, source, master="docs/source/index.adoc"):

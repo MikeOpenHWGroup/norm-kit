@@ -34,7 +34,8 @@ norm rule tag): unticking one hides that kind's highlights, labels and cards (a 
 in the reader's browser). Where quotes of several kinds overlap, the text is wrapped once per kind, the top kind
 innermost, so the kind under a hidden one shows through. A "How to read this page" box follows the legend.
 The page ends with the text no quote covers: every block, outside notes and headings, without a highlighted quote.
-A quote that cannot be found in the source is listed at the top (check_rules.py should have caught it).
+A quote that cannot be found in the rendered text is listed at the top. It is not an error in the norm rules file if
+check_rules.py accepts it: a table row or diagram quoted in another form than the adapter's, for example, is not found.
 
 Norm rule tags (AsciiDoc sources): every [[norm:...]] / [#norm:...]#...# norm rule tag of the source
 (tools/normtags.py) is drawn on the text as a band, labelled with its name where it starts. A norm rule tag is placed by

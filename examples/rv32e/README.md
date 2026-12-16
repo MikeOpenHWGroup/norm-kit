@@ -52,3 +52,14 @@ python3 ../../.claude/skills/tag-compare/scripts/compare_tags.py check compariso
 Both end with `OK`.
 The first warns that the file was made with an older version of the skill. That is true, and expected:
 every result records the version that made it. Other warnings of this kind can appear as the skills change.
+
+## See it as a web page
+
+This step needs Docker, because it reads the whole AsciiDoc book:
+
+```bash
+python3 ../../tools/traceview.py norm_rules/unpriv/rv32e.yaml GitHubRepos/riscv/riscv-isa-manual/main --master src/riscv-spec.adoc --comparison comparisons/unpriv/rv32e.yaml
+```
+
+It writes the trace view, `tmp/traceview/rv32e.html`: the chapter with its norm rules and its norm rule tag marked on the text,
+and a list of the text that no norm rule covers.

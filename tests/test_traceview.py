@@ -19,6 +19,7 @@ Uses a small RST fixture in tmp/tests/traceview/.
 """
 import re
 import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -219,6 +220,29 @@ class TestTags(unittest.TestCase):
         out = traceview.tags_section(unplaced, unplaced, {}, None)
         self.assertIn("not placed on the text", out)
         self.assertNotIn('href="#src-gone"', out)
+
+
+class TestAdapterText(unittest.TestCase):
+    """The text that tools/adocblocks.py gives, on which the trace view looks for the quotes."""
+
+    def test_zero_width_joiners_are_dropped(self):
+        import adocblocks
+        self.assertEqual(adocblocks.text_of("<code>x0</code>&#8205;&#8211;&#8205;<code>x15</code>"), "`x0`\u2013`x15`")
+
+    def test_attributes_defined_in_the_body(self):
+        """As the RISC-V ISA manual defines endash: in an included file, after the document's header."""
+        import adocblocks
+        if not shutil.which("docker") or subprocess.run(["docker", "image", "inspect", adocblocks.IMAGE],
+                                                        capture_output=True).returncode:
+            self.skipTest(f"needs Docker with the image {adocblocks.IMAGE}")
+        spec = support.SCRATCH / "body_attributes"
+        support.write(spec, {
+            "src/book.adoc": "= Book\n\ninclude::symbols.adoc[]\n\ninclude::a.adoc[]\n",
+            "src/symbols.adoc": ":endash: &#8205;&#8211;&#8205;\n:later: one\n",
+            "src/a.adoc": "[[a]]\n== A\n\nRegisters `x0`{endash}``x15``.\n\n* Item {later}.\n\n:later: two\n\n"
+                          "Then {later}.\n\n|===\n|Cell {later}\n|===\n"})
+        texts = [b["text"] for b in adocblocks.read(spec, "src/a.adoc", "src/book.adoc")["blocks"]]
+        self.assertEqual(texts, ["A", "Registers `x0`\u2013`x15`.", "Item one.", "Then two.", "Cell two"])
 
 
 if __name__ == "__main__":

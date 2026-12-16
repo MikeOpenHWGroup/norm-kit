@@ -107,6 +107,9 @@ A specification in another format must first be converted to AsciiDoc
 - When a review settles a new kind of gap, or a new convention of a specification,
   propose adding it to the skill or the profile.
 - Run the skill's check script on every file it produces, and report the errors and warnings it gives.
+- Offer the user the trace view (`norm-rules`, `scripts/shared/traceview.py`) to review a norm rules file:
+  an HTML page of the source file with the norm rules marked on the text.
+  With a comparison (`--comparison`), it also shows how the norm rule tags relate to them.
 
 ## Directories
 

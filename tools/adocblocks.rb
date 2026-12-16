@@ -32,6 +32,7 @@ attrs = {}
 ARGV.each { |a| k, v = a.split('=', 2); attrs[k] = v || '' }
 doc = Asciidoctor.load_file(master, safe: :unsafe, sourcemap: true, attributes: attrs)
 
+$doc = doc
 $out = []
 
 def add(kind, node, ctx, source, html, extra = {})
@@ -54,6 +55,9 @@ end
 
 def walk(node, ctx)
   node.blocks.each do |b|
+    # Once loaded, the document keeps only the attributes of its header; set the ones defined in its body again, in
+    # order, as Asciidoctor itself does when it converts a block.
+    $doc.playback_attributes(b.attributes)
     case b.context
     when :section
       c = ctx.merge(section: b.title, anchor: b.id)

@@ -78,5 +78,5 @@ python3 ../../tools/traceview.py norm_rules/cv32e40p/corev_hw_loop.yaml adoc-out
 python3 ../../.claude/skills/dv-plan/scripts/dvplanview.py dvplans/cv32e40p/corev_hw_loop.yaml --traceview tmp/traceview/corev_hw_loop.html
 ```
 
-The first writes the chapter with its norm rules and norm rule tags marked on the text (`tmp/traceview/corev_hw_loop.html`).
+The first writes the trace view: the chapter with its norm rules and norm rule tags marked on the text (`tmp/traceview/corev_hw_loop.html`).
 The second writes the DV plan, with links to it (`tmp/dvplanview/corev_hw_loop/index.html`).

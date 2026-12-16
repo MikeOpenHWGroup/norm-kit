@@ -39,6 +39,8 @@ but the method is meant for any technical specification.
 | `dv-plan`     | Prototype: builds a DV plan for a RISC-V core from its norm rules.                                        |
 
 Most people need only `norm-rules`.
+It can also make a **trace view**: a web page of the source file with every norm rule marked on the text,
+and a list of the text that no norm rule covers.
 [CLAUDE.md](CLAUDE.md) describes how the skills combine into workflows,
 and [docs/terminology.md](docs/terminology.md) defines the terms.
 
@@ -57,7 +59,8 @@ Two principles apply throughout:
 
 - [Claude Code](https://code.claude.com/docs)
 - Python 3.12 or later, git and curl
-- Docker, only to read a whole AsciiDoc book (such as the CV32E40P example) or to build the RISC-V ISA manual
+- Docker, only to read a whole AsciiDoc book (for the CV32E40P example, or the trace view of an AsciiDoc source)
+  or to build the RISC-V ISA manual
 
 ## Quick start
 
@@ -101,6 +104,7 @@ Extract the norm rules of src/unpriv/rv32e.adoc in GitHubRepos/riscv/riscv-isa-m
 Start with a short chapter.
 Claude lists the statements that it is unsure of and those that it proposes to exclude, and waits for your decisions.
 It then writes `norm_rules/unpriv/rv32e.yaml` and runs the check script on it.
+Ask for the trace view to see the result on the text of the chapter.
 
 ### 4. Go on from there
 
@@ -147,6 +151,8 @@ to choose another, use `--project <directory>` or set `NORMKIT_ROOT`.
 - The results depend on a language model and on your review. The scripts check that each quote is in the specification
   word for word and that the file is complete and consistent. They cannot check that no norm rule was missed.
 - `check_rules.py` needs a specification in a git clone, so the norm rules of a PDF cannot pass it yet.
+- The trace view lists the quotes that it cannot find in the text.
+  In the RISC-V ISA manual these are many: most table rows and register diagrams, and some sentences.
 - `dv-plan` is a prototype with one fixed format, for RISC-V cores only.
 - The full build check of `tag-pr` works only for the RISC-V ISA manual.
 

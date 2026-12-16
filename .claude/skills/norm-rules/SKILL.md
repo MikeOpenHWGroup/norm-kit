@@ -18,7 +18,7 @@ description: Extract and classify normative rules (SHALL/MUST/SHOULD/MAY, RESERV
 
 # Norm Rule Extraction
 
-Version: 0.27
+Version: 0.28
 
 Increment this version whenever this skill is changed. Every extraction run records it.
 
@@ -154,6 +154,16 @@ The norm rules are taken from a local copy of the specification's source files, 
 9. **Check.** Run `scripts/check_rules.py <rules.yaml> <spec-repo-root>` (in this skill's directory) on every output file.
    Fix every error before reporting; report any warnings. The script needs Python's `yaml` package (PyYAML).
    After recording review decisions (see *Review*), run `scripts/review_report.py <rules-dir> <output.md>` to regenerate the list of deferred items.
+10. **Offer the trace view** (optional). It is an HTML page of the source file with every norm rule marked on the text,
+   and a list of the text that no norm rule covers; it helps the user to review the result.
+   Run `scripts/shared/traceview.py <rules.yaml> <spec-repo-root>`, which writes `tmp/traceview/<stem>.html`.
+   For an AsciiDoc source it needs Docker, and `--master <book>`: the file that includes all the others
+   (for the RISC-V ISA manual, `src/riscv-spec.adoc`).
+   The page starts with the quotes that it could not find. Tell the user how many there are:
+   in the RISC-V ISA manual, most table rows and register diagrams are not found yet.
+   That is a limit of the page, not an error in a norm rules file that `check_rules.py` accepts.
+   The page also shows the norm rule tags of the source, so make it only after the norm rules file is written,
+   and do not change a norm rule because of a norm rule tag.
 
 ### Ownership and restatements
 

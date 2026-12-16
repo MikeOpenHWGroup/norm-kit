@@ -26,7 +26,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SKILLS = REPO / ".claude" / "skills"
 MODULES = {
-    "norm-rules": ("projectroot.py", "buildrecord.py", "docblocks.py", "adocblocks.py", "adocblocks.rb", "rst2adoc.py"),
+    "norm-rules": ("projectroot.py", "buildrecord.py", "docblocks.py", "adocblocks.py", "adocblocks.rb", "rst2adoc.py",
+                   "normtags.py", "reanchor.py", "traceview.py"),
     "tag-compare": ("projectroot.py", "buildrecord.py", "normtags.py"),
     "tag-pr": ("projectroot.py", "buildrecord.py", "normtags.py"),
     "dv-plan": ("projectroot.py",),
